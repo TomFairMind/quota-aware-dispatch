@@ -1,0 +1,14 @@
+{
+  "5h": {
+    "used_pct": 82,
+    "reset_at": "2030-05-01T15:00:00Z"
+  },
+  "weekly": {
+    "used_pct": 48,
+    "reset_at": "2030-05-01T20:00:00Z"
+  },
+  "specialist_weekly": {
+    "used_pct": 96,
+    "reset_at": "2030-05-01T20:00:00Z"
+  }
+}
