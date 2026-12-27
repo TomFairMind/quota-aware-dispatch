@@ -1,0 +1,4 @@
+interface:
+  display_name: "Agent Memory & Handoff"
+  short_description: "Resume decisions or prepare a blind handoff in local JSON"
+  default_prompt: "Use $shared-handoff to resume this case from accepted decisions and flag stale evidence before I continue."

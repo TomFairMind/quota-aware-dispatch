@@ -1,31 +1,96 @@
-# 按订阅余量动态分配 AI 任务
+# Codex、Claude Code 和 Gemini CLI 的多 AI 协作技能
 
-[English](README.md) · [技能入口](skills/quota-aware-dispatch/SKILL.md) · [输入格式与算法](skills/quota-aware-dispatch/references/inputs.md)
+用额度快照安排任务，核对多位 AI 的不同意见，再把有依据的决定交给下个会话。三个技能可单独安装，也能一起用。
 
-同一账号开了几个窗口，大家看到的都是同一份余额。这个技能把刚派出、尚未体现在用量面板里的工作先扣掉，再看剩下的额度能交给谁。它还会检查五小时、每周和特定模型的额度，防止某一个窗口提前用完。
+[English](README.md) · [下载最新合集](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [额度输入格式](skills/quota-aware-dispatch/references/inputs.md) · [反馈试用体验](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT 许可证](LICENSE)
 
-## 一分钟试跑
+| 你想解决的问题 | 技能与安装名 | 输出 |
+|---|---|---|
+| 额度重置前还能安排哪些任务？ | [AI 额度规划](skills/quota-aware-dispatch/SKILL.md) · `quota-aware-dispatch` | 按提供的快照分配任务，列出暂缓原因和复查时间 |
+| 两人同意，一人反对，谁有证据？ | [多 AI 独立复核](skills/independent-review/SKILL.md) · `independent-review` | 对照同一版材料，保留少数意见，标明缺席者和待核项 |
+| 换个会话如何接着做？ | [项目记忆与交接](skills/shared-handoff/SKILL.md) · `shared-handoff` | 标出过期决定，或只交接盲审所需的原始材料 |
 
-使用 Python 3.10 或更高版本。样例完全离线，无需账号或 API 密钥。
+## 一条命令试跑联动
+
+需要 Python 3.10 或以上版本，无需第三方库。下载合集并解压后，在根目录运行 `python3 -B demo.py`。也可以从 GitHub 获取源码后直接试跑。
 
 ```sh
 git clone https://github.com/TomFairMind/quota-aware-dispatch.git
 cd quota-aware-dispatch
-python3 skills/quota-aware-dispatch/scripts/dispatch.py examples/demo.json --at 2030-05-01T12:00:00Z
-python3 -m unittest discover -s tests
+python3 -B demo.py
 ```
 
-示例有五项任务。Claude 先做只有它能做的对账，再接一项复核。Codex 接手摘要。专项额度不够的读图任务暂缓，已在运行的任务不重派。下一次检查在 30 分钟后。
+[联动演示](demo.py)会把计划中的复核请求交给下一步，再将核实后的提议写入内存。额度和回复均为虚构数据，演示不会联网、调用模型或写入真实项目。
 
-## 日常使用
+| 步骤 | 可核对的结果 |
+|---|---|
+| 暂缓 | Gemini 短时额度剩 1%，整组分配 0 项。Codex 在本轮仍可用周额度的 **0.30 个百分点**。 |
+| 就绪 | 恢复示例读数后，Codex 预留 **0.25 个百分点**，本轮还可用 **0.05**。每位复核者拿到同一份材料，看不到旧决定。 |
+| 核实 | 收到两份意见时仍缺一人。三份到齐后，只有 Claude 的示例回复质疑草稿中的 **14 件**。核对原始清单可得 **2 × 6 + 3 = 15 件**。 |
+| 交接 | 更正保留为提议，旧决定标明已过期。同一批回执再次输入时，不会重复提议。 |
 
-把 [quota-aware-dispatch 文件夹](skills/quota-aware-dispatch) 放入智能体的技能目录。Codex 个人目录可用 `~/.codex/skills/`，单个项目可用 `.agents/skills/`。已有同名版本时先核实，避免覆盖。
+这里的 0.25 个百分点是计划预留量的差异。实际节省多少 token 或费用尚未测量。脚本无法直接查账户余额、核实审核者身份或同步私人聊天。
 
-可以直接说“用 $quota-aware-dispatch 查各端实际余量和重置时间，给在途任务留够空间，按优先级列出下一批分工、暂缓原因和下次检查时间。先别启动任务。”
+## 单独安装或安装全部
+
+在仓库根目录选择一条命令，把 `../my-project` 换成目标项目目录。也可手动复制 [skills/](skills/) 里的单个完整文件夹。
+
+```sh
+# 三个一起安装
+python3 install.py ../my-project/.agents/skills
+
+# 或者任选一个
+python3 install.py ../my-project/.agents/skills quota-aware-dispatch
+python3 install.py ../my-project/.agents/skills independent-review
+python3 install.py ../my-project/.agents/skills shared-handoff
+```
+
+[Codex](https://developers.openai.com/codex/skills/) 使用项目里的 `.agents/skills`。[Claude Code](https://code.claude.com/docs/en/skills) 可将目标目录改成 `.claude/skills`，[Gemini CLI](https://geminicli.com/docs/cli/skills/) 可用 `.gemini/skills`。每个客户端选择一个位置即可。相同版本会跳过，发现不同文件会停止。联动脚本 `team.py` 需要三个技能目录并排放置。示例和演示脚本保留在原仓库中。
+
+### 在 Codex 中试用
+
+如果想在这个示例仓库里试用，先运行 `python3 install.py .agents/skills`，再用 Codex 打开仓库，给它下面这段话。
+
+> 用 $quota-aware-dispatch 按 2030-05-01T12:00:00Z 读取 examples/team.json。如果三位复核者都有额度，用 $shared-handoff 从 examples/handoff.json 生成盲审材料，再用 $independent-review 核对 examples/review.json 里的虚构回复。请对照原始清单解释争议数字，把更正保留为提议。全程离线，不发起真实审核。
+
+实际使用时，由本人或已授权的工具获取读数、组织独立复核并决定是否采纳。真实案例和账户资料请保存在仓库外。试用时遇到卡点，欢迎[用虚构案例反馈](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md)。
+
+## 分别试跑
+
+```sh
+python3 skills/quota-aware-dispatch/scripts/dispatch.py examples/demo.json --at 2030-05-01T12:00:00Z
+python3 skills/independent-review/scripts/review.py examples/review.json
+python3 skills/shared-handoff/scripts/handoff.py blind examples/handoff.json
+python3 skills/shared-handoff/scripts/handoff.py resume examples/handoff.json
+```
+
+调度示例中五项任务分配三项、暂缓两项。复核示例展示上面的少算案例。盲审只输出问题、证据、案件编号和版本。恢复工作时，旧版本的决定会显示 `stale: true`，使用前需要按当前资料复查。
+
+## 三个一起用
+
+下面两条命令分别使用预填的示例。要让本轮生成的请求直接进入下一步，请运行 `demo.py`。
+
+```sh
+team=skills/independent-review/scripts/team.py
+python3 "$team" plan examples/handoff.json examples/team.json --at 2030-05-01T12:00:00Z
+python3 "$team" finish examples/handoff.json examples/review.json
+python3 -B -m unittest discover -s tests
+```
+
+1. **安排复核。** 把三个技能放在同一目录下。额度快照中保留一个名为 `review` 的任务，按每位审核者列出所需的各项额度。示例返回 `ready`。把第一条命令中的 `team.json` 换成 `demo.json`，会看到 Gemini 短时额度不足，整组暂缓，暂不输出盲审材料。
+2. **独立首审。** 固定时间和预填回执仅供演示。实际使用时去掉 `--at`，保存计划，固定版本和人员。只将检查过的 `packet` 分别交给没有历史答案的审核者。协调者先独立记录自己的判断，再读其他回复。将真实回执放入计划中的 `request`，按原始证据逐条核实并写明依据。
+3. **核对结果。** 以填好的 `request` 对象作为 `finish` 的第二个文件。核对问题、证据、版本和原计划一致。自选人员时，两步都用同一组 `--required a b c`。少人或有未核实意见时，`proposal` 为空。已完成复核也可能意味着确认了错误。
+4. **保留经验。** 检查建议后，可把 `proposal` 对象交给 [handoff record](skills/shared-handoff/SKILL.md#record-one-decision)。建议不会自动生效。只有经核实后另行采纳的新决定才能替代旧决定，旧记录仍然保留。
+
+证据改变时请更新版本号。脚本不能验证审核者身份、发现同一版本下偷偷改动的资料或自动清除正文中的隐私。真实用量、案例、回复和日志请放在仓库之外，公开问题只用虚构数据。
+
+## 额度计算
 
 - 支持 Codex 用量 JSON 和 Antigravity 的 Gemini Models 组。Claude 和 Gemini 应用可由获准查看面板的智能体或本人录入。网页版和技术端分开计量。
 - 先留 1 至 10 个百分点，再按距周重置时间计算本轮可分配量，目标是周重置时留约 2%。每个额度窗口独立估算，不把不同百分比相加或换算成固定 token 数。
 - 有效周刷新点越近，检查间隔从 4 小时逐步缩短到 15 分钟。读数失效、计费不清或任务状态不明时暂缓对应任务。
 - 只输出计划。不会登录账号、读取凭据、启动后台任务、消费重置卡或触发付费。实际执行由你已有的授权工作流负责。请勿上传真实用量文件或私人资料。
 
-公开版不含私人配置。采用 [MIT 许可证](LICENSE)。
+- 可用 `min_tier` 设置能力下限。已声明下限时，能力级别未知或低于要求的端会暂缓。
+
+[设计参考与来源](README.md#related-work) · [MIT 许可证](LICENSE)

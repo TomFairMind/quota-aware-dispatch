@@ -1,0 +1,83 @@
+{
+  "pools": {
+    "codex-week": {
+      "kind": "weekly",
+      "observed_at": "2030-05-01T12:00:00Z",
+      "reset_at": "2030-05-02T18:00:00Z",
+      "remaining_pct": 26,
+      "pending_pct": 0.1,
+      "subscription_only": true
+    },
+    "claude-week": {
+      "kind": "weekly",
+      "observed_at": "2030-05-01T12:00:00Z",
+      "reset_at": "2030-05-01T20:00:00Z",
+      "remaining_pct": 52,
+      "pending_pct": 0.5,
+      "subscription_only": true
+    },
+    "claude-session": {
+      "kind": "short",
+      "observed_at": "2030-05-01T12:00:00Z",
+      "reset_at": "2030-05-01T15:00:00Z",
+      "remaining_pct": 18,
+      "pending_pct": 1,
+      "subscription_only": true
+    },
+    "agy-week": {
+      "kind": "weekly",
+      "observed_at": "2030-05-01T12:00:00Z",
+      "reset_at": "2030-05-02T00:00:00Z",
+      "remaining_pct": 74,
+      "pending_pct": 0,
+      "subscription_only": true
+    },
+    "agy-session": {
+      "kind": "short",
+      "observed_at": "2030-05-01T12:00:00Z",
+      "reset_at": "2030-05-01T14:00:00Z",
+      "remaining_pct": 16,
+      "pending_pct": 1,
+      "subscription_only": true
+    }
+  },
+  "routes": {
+    "codex": [
+      "codex-week"
+    ],
+    "claude": [
+      "claude-week",
+      "claude-session"
+    ],
+    "gemini": [
+      "agy-week",
+      "agy-session"
+    ]
+  },
+  "jobs": [
+    {
+      "id": "review",
+      "state": "ready",
+      "priority": 9,
+      "costs": {
+        "codex": {
+          "codex-week": 0.25
+        },
+        "claude": {
+          "claude-week": 1,
+          "claude-session": 4
+        },
+        "gemini": {
+          "agy-week": 0.9,
+          "agy-session": 2
+        }
+      },
+      "min_tier": 2
+    }
+  ],
+  "route_tiers": {
+    "codex": 2,
+    "claude": 2,
+    "gemini": 2
+  }
+}

@@ -20,6 +20,13 @@ def instant(value):
     return dt.astimezone(UTC)
 
 
+def unique_fields(pairs):
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate JSON field")
+    return result
+
+
 def points(value):
     if type(value) not in (float, int) or not 0 <= value <= 100:
         raise ValueError("expected 0 to 100 points")
@@ -95,6 +102,13 @@ def plan(data, now):
     if any(type(j.get("priority")) is not int for j in jobs):
         raise ValueError("integer priorities required")
 
+    tiers = data.get("route_tiers", {})
+    if not isinstance(tiers, dict) or any(type(t) is not int or t <= 0 for t in tiers.values()):
+        raise ValueError("route tiers must be positive integers")
+    if any("min_tier" in j and (type(j["min_tier"]) is not int or j["min_tier"] <= 0)
+           for j in jobs):
+        raise ValueError("minimum tiers must be positive integers")
+
     report, hours, free = {}, {}, {}
     for key, pool in pools.items():
         error = inspect_pool(pool, now)
@@ -117,7 +131,10 @@ def plan(data, now):
         free[k] = max(0, cap - pending)
         result["budget_pct"] = round(free[k], 6)
 
-    def evaluate(name, costs, optional):
+    def evaluate(name, costs, job):
+        if tiers.get(name, 0) < job.get("min_tier", 0):
+            return None, "tier unknown or below minimum"
+        optional = job.get("essential") is not True
         keys = routes.get(name)
         if (not isinstance(keys, list) or not keys or not isinstance(costs, dict)
                 or len(set(keys)) != len(keys) or set(keys) != set(costs)):
@@ -143,7 +160,7 @@ def plan(data, now):
         eligible = 0
         if job.get("state") == "ready":
             for route, costs in job["costs"].items():
-                _, error = evaluate(route, costs, job.get("essential") is not True)
+                _, error = evaluate(route, costs, job)
                 eligible += error is None
         return -job["priority"], eligible
 
@@ -155,7 +172,7 @@ def plan(data, now):
             continue
         candidates, why = {}, {}
         for name, costs in job["costs"].items():
-            score, error = evaluate(name, costs, job.get("essential") is not True)
+            score, error = evaluate(name, costs, job)
             if error:
                 why[name] = error
             else:
@@ -182,10 +199,10 @@ def main():
     args = parser.parse_args()
     try:
         if args.snapshot == "-":
-            data = json.load(sys.stdin)
+            data = json.load(sys.stdin, object_pairs_hook=unique_fields)
         else:
             with open(args.snapshot, encoding="utf-8") as file:
-                data = json.load(file)
+                data = json.load(file, object_pairs_hook=unique_fields)
         now = instant(args.at) if args.at else datetime.now(UTC)
         print(json.dumps(plan(data, now), indent=2, ensure_ascii=False, allow_nan=False))
     except (ValueError, TypeError, KeyError, OSError, AttributeError, OverflowError) as exc:

@@ -1,0 +1,19 @@
+{
+  "case": "sample",
+  "revision": "r2",
+  "question": "Check the draft count.",
+  "evidence": [
+    "row 1: two boxes of six",
+    "row 2: three loose units",
+    "draft: 14"
+  ],
+  "entries": [
+    {
+      "id": "e1",
+      "revision": "r1",
+      "state": "accepted",
+      "text": "Use the earlier count of 12 units.",
+      "source": "r1 inventory, row 1"
+    }
+  ]
+}

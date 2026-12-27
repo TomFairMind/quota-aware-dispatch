@@ -1,23 +1,92 @@
-# Quota-aware dispatch
+# Agent Skills for Codex, Claude Code and Gemini CLI
 
-**Plan useful work before subscription quotas reset.** A portable agent skill and a small offline planner for Codex, Claude and Gemini. One JSON snapshot in, one prioritized batch out.
+Plan work around subscription limits, keep the one reviewer who spotted a mistake, and pick up a project in a new session. Use these **three local Agent Skills** together or install just one.
 
-[中文说明](README.zh-CN.md) · [Skill](skills/quota-aware-dispatch/SKILL.md) · [Input format and decisions](skills/quota-aware-dispatch/references/inputs.md) · [Example](examples/demo.json)
+[简体中文](README.zh-CN.md) · [Download the current suite](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [Offline demo](demo.py) · [Share feedback](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT](LICENSE)
 
-A reviewer has a full weekly allowance but almost no room left in the current session. A second reviewer shares a weekly limit with a specialist. Which jobs can safely start? This skill checks every applicable limit, accounts for work already in flight, and explains each hold.
+| What would you ask your agent? | Skill and installation name | Result |
+|---|---|---|
+| Which tasks fit before my usage limits reset? | [AI Quota Planner](skills/quota-aware-dispatch/SKILL.md) · `quota-aware-dispatch` | A routing plan based on supplied quota snapshots, with holds and the next check |
+| Two reviewers agree. Did the third find a real error? | [Independent AI Review](skills/independent-review/SKILL.md) · `independent-review` | Findings tied to evidence, missing reviewers and unresolved disagreements |
+| What can the next session trust? | [Agent Memory & Handoff](skills/shared-handoff/SKILL.md) · `shared-handoff` | Accepted decisions with revision checks, or a blind packet that omits past answers |
 
-## Try it offline
+## Try the three skills together
 
-Python 3.10 or newer. No API keys, package installation or live account needed.
+Python 3.10+ and the standard library are enough. Download and unzip the current suite above or run these commands.
 
 ```sh
 git clone https://github.com/TomFairMind/quota-aware-dispatch.git
 cd quota-aware-dispatch
-python3 skills/quota-aware-dispatch/scripts/dispatch.py examples/demo.json --at 2030-05-01T12:00:00Z
-python3 -m unittest discover -s tests
+python3 -B demo.py
 ```
 
-The example uses a fixed clock and fictional data. It assigns three jobs and holds two. The next check is in 30 minutes.
+[The replay](demo.py) passes the planner's request to the review step and records the resulting proposal in memory. The quota readings and reviewer replies are fictional. No credentials, model calls or network access are needed for the replay.
+
+| Step | What to look for |
+|---|---|
+| Hold | With 1% left in Gemini's short window, the group waits. Zero reviews are assigned. Codex keeps **0.30** weekly percentage points available for this interval. |
+| Ready | Restore the sample reading. The plan now sets aside **0.25** points for Codex, leaving **0.05**. Each reviewer gets the same evidence without earlier decisions. |
+| Verify | Two replies leave a reviewer missing. All three still need a source check. Only the Claude sample flags the draft's **14**. The original rows give **2 × 6 + 3 = 15**. |
+| Resume | The correction is a proposal. The older decision is marked stale. Replaying the same receipts makes no second proposal. |
+
+The 0.25 points show a difference in planned reservations. Actual token use and cost savings are unmeasured. The helpers cannot read live account balances, verify reviewer identities or sync private chat histories.
+
+## Install one skill or all three
+
+From the checkout, choose **one** command. Replace `../my-project` with your project directory. You can also copy any complete folder from [skills/](skills/) by hand.
+
+```sh
+# All three
+python3 install.py ../my-project/.agents/skills
+
+# Or just one
+python3 install.py ../my-project/.agents/skills quota-aware-dispatch
+python3 install.py ../my-project/.agents/skills independent-review
+python3 install.py ../my-project/.agents/skills shared-handoff
+```
+
+[Codex](https://developers.openai.com/codex/skills/) discovers project skills in `.agents/skills`. For [Claude Code](https://code.claude.com/docs/en/skills), use `.claude/skills`. [Gemini CLI](https://geminicli.com/docs/cli/skills/) also supports `.gemini/skills`. Use one location per host. The installer skips identical files and stops if a skill already exists with different files. The optional `team.py` workflow needs all three folders side by side. The examples and replay stay in the checkout.
+
+### Try it in Codex
+
+Install the three skills in this checkout with `python3 install.py .agents/skills` and open the checkout in Codex. Try this request.
+
+> Use $quota-aware-dispatch to check examples/team.json at 2030-05-01T12:00:00Z. If all reviewers fit, use $shared-handoff to prepare a blind packet from examples/handoff.json. Then use $independent-review to compare the fictional receipts in examples/review.json. Show the disputed count and check it against the rows. Keep the correction as a proposal. Work offline and do not start any real reviews.
+
+For real work, the coordinator supplies readings, obtains independent responses through authorized channels and decides what to save. Keep private inputs outside this repository. If you try the example, [tell us where you got stuck](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) with synthetic data only.
+
+## Run each skill alone
+
+```sh
+python3 skills/quota-aware-dispatch/scripts/dispatch.py examples/demo.json --at 2030-05-01T12:00:00Z
+python3 skills/independent-review/scripts/review.py examples/review.json
+python3 skills/shared-handoff/scripts/handoff.py blind examples/handoff.json
+python3 skills/shared-handoff/scripts/handoff.py resume examples/handoff.json
+```
+
+The dispatch demo assigns three jobs and holds two. The review demo contains a minority finding. Only one reviewer flags that two boxes of six plus three loose units gives **15**, while the draft says **14**. The writer checks the rows before confirming the finding. The handoff demo excludes old entries from the blind packet and marks the old accepted entry as stale on resume.
+
+## Run a complete review
+
+These two commands use separate, prefilled examples. Run `demo.py` to pass the request from one step to the next.
+
+```sh
+team=skills/independent-review/scripts/team.py
+python3 "$team" plan examples/handoff.json examples/team.json --at 2030-05-01T12:00:00Z
+python3 "$team" finish examples/handoff.json examples/review.json
+python3 -B -m unittest discover -s tests
+```
+
+1. **Plan.** Give exactly one job the ID `review`. Each allowed reviewer needs a matching cost map. The helper splits this job, keeping the other jobs and priorities. The example is `ready`. Swap in `examples/demo.json` to see `hold` for Gemini's exhausted session. A hold withholds the packet. Refresh the readings before retrying. Avoid launching a partial group.
+2. **Review independently.** The fixed clock and filled receipts above are fictional. For real work omit `--at`, freeze the case and roster, and save the plan privately. Give each fresh reviewer **only** the checked `packet`. Keep the coordinator's first pass separate until all initial answers are in. Copy returned receipts to the plan's `request` object. Give a claim a stable ID and check it against the original. Record the basis for each decision.
+3. **Finish.** Pass the filled request object as the second file. Compare the source, case, revision and roster with the saved plan. For custom rosters pass the same `--required a b c` on both commands. A missing reviewer or unresolved finding yields a null proposal. A completed review can confirm defects. A proposal by itself has no effect.
+4. **Hand off.** Inspect the `proposal` object, then pass just that object as the entry to [handoff record](skills/shared-handoff/SKILL.md#record-one-decision). Only a separately verified, accepted entry can replace an earlier decision. Keep the review evidence available to authorized readers.
+
+Use a new revision for any source change. The helpers rely on accurate labels and real receipts. They cannot detect a silent edit under the same revision, erase context or remove sensitive details from evidence. Keep snapshots, case files, answers and logs outside the repository. Use synthetic data in issues.
+
+## Planning details
+
+The standalone dispatch fixture makes these choices.
 
 | Job | Decision | Why |
 |---|---|---|
@@ -26,12 +95,6 @@ The example uses a fixed clock and fictional data. It assigns three jobs and hol
 | summary | Codex | Gemini's session has no spare capacity and Claude's interval allowance is tight |
 | drawing | Hold | The specialist weekly allowance cannot cover the estimate |
 | double-check | Hold | Already running |
-
-## Use with an agent
-
-Copy [the skill directory](skills/quota-aware-dispatch) into your agent's skills folder. For Codex, use `~/.codex/skills/quota-aware-dispatch` or a project's `.agents/skills/quota-aware-dispatch`. Preserve any existing local version. The two scripts can also run without an agent.
-
-> Use $quota-aware-dispatch to plan the next review batch. Check the authorized usage panels and active jobs. Keep shared capacity for the pending review, show holds and the next check, and do not start jobs.
 
 For live input, use [the adapters and panel format](skills/quota-aware-dispatch/references/inputs.md). The skill reads Codex limits JSON and Antigravity usage JSON, and accepts structured readings from Claude and Gemini app panels. A host with access can collect those readings. The scripts themselves do not log in or scrape accounts.
 
@@ -51,5 +114,7 @@ The unit is a percentage point of one specific allowance. Providers define these
 ## Related work
 
 We compared [schmear's routing guide](https://github.com/kevin1chun/schmear/blob/main/docs/guide.md#routing), [quota-router's reservations](https://github.com/nikeru8/quota-router) and [tokensleft's consumption forecasts](https://github.com/tokensleft/tokensleft). The transferable ideas are time-to-reset pacing, reserving work before it appears in a reading, and comparing observed spend to a target. This implementation uses its own decision rules and has no runtime dependency on those projects.
+
+We also drew on [model-crosscheck](https://github.com/SameerKhan/model-crosscheck/blob/master/plugins/crosscheck/crosscheck-shared/reviewing.md) for an independent first pass, [review-council](https://github.com/deployhq/review-council/blob/main/rules/orchestration.md) for separating impact from verification, and [repo-memory](https://github.com/evgstrk/repo-context-skills/blob/main/skills/repo-memory/SKILL.md) and [repo-relay](https://github.com/evgstrk/repo-context-skills/blob/main/skills/repo-relay/SKILL.md) for retaining replaced decisions and separating proposals from accepted work. The skills use original code and examples.
 
 [MIT license](LICENSE)

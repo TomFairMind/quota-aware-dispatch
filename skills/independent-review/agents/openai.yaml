@@ -1,0 +1,4 @@
+interface:
+  display_name: "Independent AI Review"
+  short_description: "Compare blind reviews and preserve minority findings"
+  default_prompt: "Use $independent-review to compare these reviews of the same revision, flag missing reviewers and check disagreements against sources."

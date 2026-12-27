@@ -78,3 +78,7 @@ For weekly limits, pace the amount above 2 points over the remaining hours, then
 Compare observed weekly spend per hour to the previous target rate. Below 50% consider a larger useful batch, 50–80% add work, 80–110% hold steady, over 110% reduce, over 130% hold nonessential jobs. Exact 80% and 110% are steady. Other than the last hold, these are advisory.
 
 Sort by priority, then initial number of viable routes, then input order. For each job, reject any route that cannot cover all costs. Prefer the largest number of equivalent jobs affordable within the tightest weekly allowance, then the nearest weekly reset, then route name. Deduct every assigned cost immediately. This greedy planner cannot guarantee an optimal global schedule or enforce limits while work runs. Reconcile receipts and refresh before another batch.
+
+## Optional capability floor
+
+Set `"route_tiers":{"fast":1,"expert":2}` on the snapshot and `"min_tier":2` on a job to exclude fast and unclassified routes before ranking candidates. Use positive integers on a single scale for this batch. Set no floor to preserve the existing routing behavior. Narrow the cost map to a single route for an exact reviewer requirement. A tier never adds a route or grants new access.

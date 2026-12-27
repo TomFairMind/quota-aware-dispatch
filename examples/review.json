@@ -1,0 +1,45 @@
+{
+  "case": "sample",
+  "revision": "r2",
+  "required": ["codex", "claude", "gemini"],
+  "receipts": [
+    {
+      "case": "sample",
+      "revision": "r2",
+      "reviewer": "codex",
+      "state": "returned",
+      "evidence": "Rows 1 and 2 use units. I accepted the draft total of 14.",
+      "findings": []
+    },
+    {
+      "case": "sample",
+      "revision": "r2",
+      "reviewer": "claude",
+      "state": "returned",
+      "evidence": "Row 1 lists 2 boxes of 6. Row 2 lists 3 loose units.",
+      "findings": [
+        {
+          "id": "F1",
+          "severity": "high",
+          "claim": "The draft understates the total by one unit. The count is 15.",
+          "source": "Rows 1 and 2 and the draft total of 14"
+        }
+      ]
+    },
+    {
+      "case": "sample",
+      "revision": "r2",
+      "reviewer": "gemini",
+      "state": "returned",
+      "evidence": "Draft and summary both show 14 units. I reported no discrepancy.",
+      "findings": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "F1",
+      "status": "confirmed",
+      "basis": "Recounted rows 1 and 2. Two boxes of 6 plus 3 loose units gives 2 × 6 + 3 = 15, one more than the draft's 14."
+    }
+  ]
+}

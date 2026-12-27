@@ -1,9 +1,9 @@
 ---
 name: quota-aware-dispatch
-description: Plan an authorized batch of agent work against subscription quotas and reset times. Use when comparing provider usage, scheduling multi-agent reviews, reserving weekly and rolling capacity, or deciding which tasks to defer. Supports Codex, Claude, Antigravity Gemini and the Gemini app via local snapshots.
+description: Plan multi-agent tasks across Codex, Claude and Gemini from supplied subscription quotas, reset times and pending work. Use for shared limits, model routing and weekly or session budgets. 额度分配、重置前排程与任务暂缓。 Requires snapshots. Cannot fetch live token balances or launch jobs.
 ---
 
-# Quota-aware dispatch
+# AI Quota Planner
 
 Produce one plan from observed limits. Keep the user's existing task runner and authorization boundaries. The bundled scripts use Python 3.10+ and the standard library. Paths below are relative to this skill.
 
@@ -22,3 +22,7 @@ Produce one plan from observed limits. Keep the user's existing task runner and 
 - Prefer useful work within budget. Use the pace signal to expand or shrink the next batch. Do not burn quota on retries, artificial tasks, or work already assigned. Recheck active work and data freshness before dispatch. An old plan is unsafe to replay.
 - Execute only through an already permitted runner when the user authorized execution. Respect spending limits and any coordinator-wide stop rule. Hand each worker a bounded task, evidence scope, stop point and required receipt. Record actual starts, results and unresolved gaps in the existing workflow.
 - Verify results against originals. If there is nothing actionable, keep routine monitoring quiet. Report concrete blockers, not routine polling. A reminder about an expiring credit is never permission to use it.
+
+## Capability limits
+
+When a job needs a minimum capability, set its positive integer `min_tier` and declare `route_tiers` on the snapshot. Higher numbers indicate greater capability for this task. Hold lower or unknown tiers even if they have spare quota. Without a minimum, the allowed cost routes suffice. These are operator assessments. Always check the returned model separately.

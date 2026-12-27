@@ -1,0 +1,4 @@
+interface:
+  display_name: "AI Quota Planner"
+  short_description: "Plan work across Codex, Claude and Gemini quotas"
+  default_prompt: "Use $quota-aware-dispatch to plan this batch from the supplied quota snapshots and show which tasks should wait."

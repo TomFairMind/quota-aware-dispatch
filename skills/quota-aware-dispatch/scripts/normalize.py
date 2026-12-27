@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 from datetime import datetime
-from dispatch import UTC, instant, points
+from dispatch import UTC, instant, points, unique_fields
 
 
 def normalize(source, raw, observed_at):
@@ -30,9 +30,13 @@ def normalize(source, raw, observed_at):
             add("codex-" + kind, kind, 100 - points(item["usedPercent"]),
                 datetime.fromtimestamp(item["resetsAt"], UTC))
     elif source == "agy":
+        if "status" in raw and raw["status"] != "SUCCESS":
+            raise ValueError("unsuccessful usage read")
         groups = raw["command"]["data"]["groups"]
         match, = [g for g in groups if g.get("name") == "Gemini Models"]
         for bucket in match["buckets"]:
+            if bucket.get("disabled", False) is not False:
+                raise ValueError("disabled or uncertain quota window")
             kind = {"5h": "short", "weekly": "weekly"}[bucket["window"]]
             frac = points(bucket["remaining_fraction"])
             if frac > 1:
@@ -57,7 +61,7 @@ def main():
     parser.add_argument("--observed-at", required=True, help="actual capture time with offset")
     args = parser.parse_args()
     try:
-        pools = normalize(args.source, json.load(sys.stdin), args.observed_at)
+        pools = normalize(args.source, json.load(sys.stdin, object_pairs_hook=unique_fields), args.observed_at)
     except (ValueError, KeyError, TypeError, AttributeError, OverflowError, OSError):
         parser.error("invalid or unsupported snapshot; check source, windows and timestamps")
     print(json.dumps({"pools": pools}, indent=2))
