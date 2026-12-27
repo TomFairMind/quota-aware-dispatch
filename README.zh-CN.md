@@ -9,7 +9,7 @@
 使用 Python 3.10 或更高版本。样例完全离线，无需账号或 API 密钥。
 
 ```sh
-git clone https://github.com/tom19880509-star/quota-aware-dispatch.git
+git clone https://github.com/TomFairMind/quota-aware-dispatch.git
 cd quota-aware-dispatch
 python3 skills/quota-aware-dispatch/scripts/dispatch.py examples/demo.json --at 2030-05-01T12:00:00Z
 python3 -m unittest discover -s tests
