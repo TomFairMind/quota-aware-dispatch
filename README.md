@@ -36,6 +36,8 @@ The optional v0.1.2 preview is locally signed and has not been notarized by Appl
 
 To share a snapshot with the planner, use [Export fresh readings](https://github.com/TomFairMind/ai-quota-mac#optional-collaboration). Data exchange is manual. Exporting does not start work or authorize spending.
 
+**Need to check a reading first?** [AI Quota & Reset Checker](skills/ai-quota-reset-monitor/SKILL.md) reads a supplied snapshot on any platform with Python. It flags stale readings and expiring credits. Copy its folder separately if needed. Automatic setup still installs the three core skills.
+
 ## Try the three skills together
 
 Python 3.10+ and the standard library are enough. Download and unzip the current suite above or run these commands.

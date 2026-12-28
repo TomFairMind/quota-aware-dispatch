@@ -38,6 +38,8 @@
 
 需要用这些读数分配任务时，点[导出最新余量](https://github.com/TomFairMind/ai-quota-mac/blob/main/README.zh-CN.md#可选的长期协作)把本地文件交给规划工具。读数不会自动同步，导出也不会启动任务或授权付费。
 
+**想先核对余量？** [AI 余量与重置核对](skills/ai-quota-reset-monitor/SKILL.md) 可在装有 Python 的设备上读取你提供的额度数据，识别过期读数和临近到期的重置券。需要时单独复制该目录。自动安装仍只装三个核心技能。
+
 ## 一条命令试跑联动
 
 需要 Python 3.10 或以上版本，无需第三方库。下载合集并解压后，在根目录运行 `python3 -B demo.py`。也可以从 GitHub 获取源码后直接试跑。
