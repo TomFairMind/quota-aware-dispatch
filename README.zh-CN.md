@@ -1,6 +1,8 @@
-# QuantaOrbit · 智轨
+# NodiMesh · 星织
 
-**多 AI 额度调度、独立复核与跨设备交接**。智轨是 `quota-aware-dispatch` 的展示名。三个本地技能支持 Codex、Claude Code 和 Gemini CLI。
+**多 AI 额度调度、独立复核与跨设备交接**。让不同 AI 和设备按任务组队。根据订阅余量安排工作，让各方独立复核，换设备从已核实的进度继续。
+
+仓库和安装名仍用 `quota-aware-dispatch`。默认只安装三个本地技能，支持 Codex、Claude Code 和 Gemini CLI。云端协作需另配连接、权限和共享位置，结果由原项目验收。
 
 [English](README.md) · [下载最新合集](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [额度输入格式](skills/quota-aware-dispatch/references/inputs.md) · [反馈试用体验](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT 许可证](LICENSE)
 

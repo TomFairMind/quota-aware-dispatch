@@ -1,6 +1,6 @@
-# QuantaOrbit across devices
+# NodiMesh across devices
 
-A local skill can prepare a job. Something that stays online must still start it. This small trial uses a private GitHub repository, two independent reviewers and one coordinator. Use existing accounts and their built-in scheduling tools. A public installation link cannot grant those permissions.
+A local skill can prepare a job. Something that stays online must still start it. This trial uses a private GitHub repository and three participants. One coordinates this batch. A different participant can coordinate the next one if it has the right access. Use existing accounts and their built-in scheduling tools. A public installation link cannot grant those permissions.
 
 **First check the connections.** Verify that the coordinator can read and write the test folder, each reviewer can create its own branch, and the coordinator can read both branches. If a provider cannot run in the cloud, leave its part pending. A desktop timer and a remote development environment are different capabilities. Check current subscription coverage, shared limits, extra charges and project access before scheduling. Skip a provider if billing or capacity is unclear.
 
@@ -17,9 +17,17 @@ Use a one-time run where available. If only recurring schedules are available, r
 
 Separate branches reduce accidental sharing. Reviewers with repository access may still be able to read each other's files. Use this setup for non-sensitive examples. Do not put credentials, personal records, sealed answers or customer data in the trial.
 
+## Optional comparison on the last receipt
+
+In a connected private workspace, assign a role to each required participant **before** they start. Publish a separate receipt for the coordinator's independent answer too. Each participant pushes one structured receipt on a fresh branch. A preconfigured [GitHub Actions push workflow](https://docs.github.com/en/actions/using-workflows/triggering-a-workflow) can compare their responses as soon as the last valid one arrives. Confirm included usage, repository permissions and that each client actually triggers a run. The local installer does not set up a workflow.
+
+Keep the required roles fixed for this batch. If a required participant leaves, keep its part pending. Change the team in a new revision. Compare only answers to the same questions and revision. Record agreements and differences once, then verify the runs and original sources before accepting any result. A delayed receipt or a timer can check for an existing comparison without publishing it again.
+
 ## 中文速览
 
 先用虚构材料试一单。云端协调者把题目写进私库，自己先算，另两家在独立会话里分别取题，各写一个分支。协调者按提交版本核对原始材料，把结果和未决项写回一次。手机和电脑读同一个结果。缺人、错版或重复时，保留已完成的部分，先核对再继续。分支不能隔离读取权限。
+
+每批按任务选择节点，协调者也可轮换。私库另配提交触发后，协调者也交一份独立回执，收齐就逐项列出共识和分歧。中途缺少必审方时保留进度，要换人就开新版本。原项目核对依据后才能采纳。
 
 安装包只负责本地技能。三家账号、云端计划和私库访问需要分别授权。手动启动只能验证执行，无法证明定时触发生效。
 

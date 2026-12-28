@@ -1,6 +1,6 @@
-# QuantaOrbit
+# NodiMesh
 
-**Quota-aware AI task planning, independent review and handoffs** for Codex, Claude Code and Gemini CLI. QuantaOrbit is the display name of the `quota-aware-dispatch` suite. All three skills run locally.
+**Quota-aware AI task planning, independent review and handoffs** for Codex, Claude Code and Gemini CLI. Choose a team for each task, compare independent answers and pick up from a verified checkpoint on another device. The repository and install name remain `quota-aware-dispatch`. Setup installs three local skills only. Cloud connections, access and shared storage require separate setup. Your project still owns the final review.
 
 [简体中文](README.zh-CN.md) · [Download the current suite](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [Offline demo](demo.py) · [Share feedback](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT](LICENSE)
 
