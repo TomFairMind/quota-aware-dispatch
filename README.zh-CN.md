@@ -2,17 +2,19 @@
 
 **按订阅余量和任务要求，给 Codex、Claude 和 Gemini 分工。** 三方独立复核，换设备时只接着做确认还没开始的部分。
 
-仓库和安装名仍用 `quota-aware-dispatch`。默认只安装三个本地技能，支持 Codex、Claude Code 和 Gemini CLI。云端协作需另配连接、权限和共享位置，结果由原项目验收。
+仓库和安装名仍用 `quota-aware-dispatch`。三个本地技能支持 Codex、Claude Code 和 Gemini CLI，可选装 [Mac 版「AI 余量」](#ai-quota-for-mac)。云端协作需另配连接、权限和共享位置，结果由原项目验收。
 
 [English](README.md) · [下载最新合集](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [额度输入格式](skills/quota-aware-dispatch/references/inputs.md) · [反馈试用体验](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT 许可证](LICENSE)
 
 ## 把链接发给你的 AI
 
-> 帮我安装并测试 https://github.com/TomFairMind/quota-aware-dispatch
+> 帮我安装并测试 https://github.com/TomFairMind/quota-aware-dispatch 如果我的 Mac 支持，问我是否也要安装「AI 余量」。
 
 有文件和终端权限的助手可以代办安装。仅能聊天的助手可以讲解，不能改动你的设备。
 
 **给安装助手**　用户明确要求安装时，先核对源码和目标环境。用 Python 3.10 或更新版本，在下载包解压后的根目录运行 `python3 -B install.py --setup`。无需 Git。该命令为当前用户安装，限于能从命令行找到的客户端。Codex 和 Gemini CLI 共用 `~/.agents/skills`，Claude Code 用 `~/.claude/skills`。已有不同内容会中止。只想在单个项目使用时，请用下方指定路径的方式。
+
+**代装时如何选择**　如果 Mac [符合要求](#ai-quota-for-mac)、尚未安装小组件且用户还没表态，先说明预览版尚未经 Apple 公证，再问一次是否选装。明确同意才用 `--setup --with-ai-quota`，否则用 `--setup --no-ai-quota` 跳过。指定项目目录安装时始终跳过小组件。
 
 安装器会核对文件并用已安装的副本运行离线样例。请助手另开会话，核对下表三个安装名。[Codex CLI](https://developers.openai.com/codex/skills/) 与 [Claude Code](https://code.claude.com/docs/en/commands) 用 `/skills`，[Gemini CLI](https://geminicli.com/docs/cli/skills/) 用 `/skills list`。有缺项先检查安装目录及项目信任状态，避免反复重装。分别报告文件、客户端识别和云端连接状态。无法验证的写明待核。请保留项目原有的信任设置。
 
@@ -23,6 +25,18 @@
 | 额度重置前还能安排哪些任务？ | [AI 额度规划](skills/quota-aware-dispatch/SKILL.md) · `quota-aware-dispatch` | 按提供的快照分配任务，列出暂缓原因和复查时间 |
 | 两人同意，一人反对，谁有证据？ | [多 AI 独立复核](skills/independent-review/SKILL.md) · `independent-review` | 对照同一版材料，保留少数意见，标明缺席者和待核项 |
 | 换个会话如何接着做？ | [项目记忆与交接](skills/shared-handoff/SKILL.md) · `shared-handoff` | 标出过期决定，或只交接盲审所需的原始材料 |
+
+## AI Quota for Mac
+
+想知道下一项任务用哪个 AI 还有余量？[**Mac 版「AI 余量」**](https://github.com/TomFairMind/ai-quota-mac/blob/main/README.zh-CN.md) 在菜单栏或桌面显示 Codex、Claude Code、Gemini 应用和 Antigravity 的剩余百分比及重置时间。各服务按需连接，Gemini 应用需选装 Chrome 扩展或导入读数。百分比来自服务商，无法换算成精确的 token 数。
+
+- **只想看余量**　[独立下载及首次打开说明](https://github.com/TomFairMind/ai-quota-mac/blob/main/README.zh-CN.md#安装到-mac)。无需安装 AwakeMesh。
+- **和 AwakeMesh 一起装**　在搭载 Apple 芯片、运行 macOS 13 或以上版本的 Mac 上运行 `python3 -B install.py --setup`，看到提示后输入 `y`。直接回车或无人值守时默认跳过。
+- **已经装好**　安装器会保留已有应用。打开「AI Quota」，在齿轮菜单中试用示例数据，退出示例后点 **↻** 刷新已连接的服务。
+
+小组件 [v0.1.2 预览版](https://github.com/TomFairMind/ai-quota-mac/releases/tag/v0.1.2) 只有本地签名，尚未经 Apple 公证，首次打开可能被系统拦截。只有你选择安装后，安装器才会在验证完三个技能后下载独立版，核对 SHA-256 和应用签名，放入 `~/Applications/AI Quota.app`，不会自动启动。下载或校验失败时，已装好的技能仍可用。
+
+需要用这些读数分配任务时，点[导出最新余量](https://github.com/TomFairMind/ai-quota-mac/blob/main/README.zh-CN.md#可选的长期协作)把本地文件交给规划工具。读数不会自动同步，导出也不会启动任务或授权付费。
 
 ## 一条命令试跑联动
 

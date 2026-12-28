@@ -1,16 +1,18 @@
 # AwakeMesh
 
-**Plan tasks across Codex, Claude Code and Gemini CLI using subscription limits.** AwakeMesh selects capable routes, keeps independent reviews separate and helps you resume unfinished work on another device. The repository and install name remain `quota-aware-dispatch`. Setup installs three local skills only. Cloud connections, access and shared storage require separate setup. Your project still owns the final review.
+**Plan tasks across Codex, Claude Code and Gemini CLI using subscription limits.** AwakeMesh selects capable routes, keeps independent reviews separate and helps you resume unfinished work on another device. The repository and install name remain `quota-aware-dispatch`. The three skills work on their own. [AI Quota for Mac](#ai-quota-for-mac) is optional. Cloud connections, access and shared storage require separate setup. Your project still owns the final review.
 
 [简体中文](README.zh-CN.md) · [Download the current suite](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [Offline demo](demo.py) · [Share feedback](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT](LICENSE)
 
 ## Give your assistant one link
 
-> Install and test https://github.com/TomFairMind/quota-aware-dispatch for me.
+> Install and test https://github.com/TomFairMind/quota-aware-dispatch for me. If my Mac is compatible, ask whether I’d like AI Quota too.
 
 An assistant with file and terminal access can do the setup. A chat-only assistant can explain it.
 
 **For the installing agent** — When the user asks to install, review the source and destination first. Extract the [ZIP](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) and run `python3 -B install.py --setup` from its root with Python 3.10+. Git is optional. This installs for the current user. It detects clients on PATH, shares `~/.agents/skills` between Codex and Gemini CLI, and uses `~/.claude/skills` for Claude Code. Conflicting files stop setup. For a project-only install, use an explicit destination below.
+
+**Widget choice** — If the Mac meets the [requirements below](#ai-quota-for-mac) and AI Quota is missing, mention the unnotarized preview and ask once if the user has not decided. When installing on their behalf, use `--setup --with-ai-quota` for an explicit yes or `--setup --no-ai-quota` to skip. Project-only installs always skip the app.
 
 Setup checks the copies and replays an offline example using the installed scripts. Check the three identifiers below in a fresh session. Use `/skills` in [Codex CLI](https://developers.openai.com/codex/skills/) or [Claude Code](https://code.claude.com/docs/en/commands) and `/skills list` in [Gemini CLI](https://geminicli.com/docs/cli/skills/). If any are missing, check the installation path and workspace trust before reinstalling. Report file verification, client discovery and cloud connectivity separately. Mark unverified steps as unknown. Leave project trust unchanged.
 
@@ -21,6 +23,18 @@ Setup checks the copies and replays an offline example using the installed scrip
 | Which tasks fit before my usage limits reset? | [AI Quota Planner](skills/quota-aware-dispatch/SKILL.md) · `quota-aware-dispatch` | A routing plan based on supplied quota snapshots, with holds and the next check |
 | Two reviewers agree. Did the third find a real error? | [Independent AI Review](skills/independent-review/SKILL.md) · `independent-review` | Findings tied to evidence, missing reviewers and unresolved disagreements |
 | What can the next session trust? | [Agent Memory & Handoff](skills/shared-handoff/SKILL.md) · `shared-handoff` | Accepted decisions with revision checks, or a blind packet that omits past answers |
+
+## AI Quota for Mac
+
+Want to see which subscription has room for your next task? [**AI Quota for Mac**](https://github.com/TomFairMind/ai-quota-mac) shows remaining percentages and reset times in the menu bar or on your desktop. It supports Codex, Claude Code, Gemini Apps and Antigravity. Each service needs its own setup. Gemini Apps uses an optional Chrome extension or imported readings. The percentages come from each service and do not indicate exact token counts.
+
+- **Just the widget** — [Download the standalone app and see first-launch help](https://github.com/TomFairMind/ai-quota-mac#install-on-mac). No AwakeMesh skills required.
+- **With AwakeMesh** — Run `python3 -B install.py --setup` and answer `y` when prompted on an Apple silicon Mac running macOS 13 or later. Press Return to skip. Unattended installs skip it by default.
+- **Already installed** — Setup leaves existing copies alone. Open AI Quota from Applications, choose **gear → Try sample data**, then exit the sample and click **↻** to refresh your configured services.
+
+The optional v0.1.2 preview is locally signed and has not been notarized by Apple. macOS may block the first launch. After verifying the skills, setup downloads the [standalone release](https://github.com/TomFairMind/ai-quota-mac/releases/tag/v0.1.2), checks its SHA-256 and app signature and places it in `~/Applications/AI Quota.app` only if you opt in. It does not open the app. If the download or verification fails, the skills stay installed.
+
+To share a snapshot with the planner, use [Export fresh readings](https://github.com/TomFairMind/ai-quota-mac#optional-collaboration). Data exchange is manual. Exporting does not start work or authorize spending.
 
 ## Try the three skills together
 
