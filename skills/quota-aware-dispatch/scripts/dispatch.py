@@ -141,14 +141,26 @@ def plan(data, now):
             floor = max(floor, 2)
         return pools[k]["remaining_pct"] - pools[k]["pending_pct"] > floor
 
+    def route_problem(name, costs, job):
+        if tiers.get(name, 0) < job.get("min_tier", 0):
+            return "tier unknown or below minimum"
+        if not needed[job["id"]].issubset(offered.get(name, ())):
+            return "required capability missing or unknown"
+        keys = routes.get(name)
+        if (not isinstance(keys, list) or not keys or not isinstance(costs, dict)
+                or len(set(keys)) != len(keys) or set(keys) != set(costs)):
+            return "route or cost coverage incomplete"
+        if any(points(costs[k]) == 0 for k in keys):
+            return "zero estimate"
+        return None
+
     active = set()
     for job in jobs:
         if job.get("state") != "ready":
             continue
-        for route in job["costs"]:
-            keys = routes.get(route)
-            if isinstance(keys, list) and all(above_reserve(k) for k in keys):
-                active.update(keys)
+        for route, costs in job["costs"].items():
+            if route_problem(route, costs, job) is None and all(above_reserve(k) for k in routes[route]):
+                active.update(routes[route])
     budget_minutes = min((cadence(hours[k]) for k in active
                           if pools[k]["kind"] == "weekly"), default=interval)
     for k, h in hours.items():
@@ -166,15 +178,11 @@ def plan(data, now):
         result["budget_pct"] = round(free[k], 6)
 
     def evaluate(name, costs, job):
-        if tiers.get(name, 0) < job.get("min_tier", 0):
-            return None, "tier unknown or below minimum"
-        if not needed[job["id"]].issubset(offered.get(name, ())):
-            return None, "required capability missing or unknown"
+        error = route_problem(name, costs, job)
+        if error:
+            return None, error
+        keys = routes[name]
         optional = job.get("essential") is not True
-        keys = routes.get(name)
-        if (not isinstance(keys, list) or not keys or not isinstance(costs, dict)
-                or len(set(keys)) != len(keys) or set(keys) != set(costs)):
-            return None, "route or cost coverage incomplete"
         capacity, weekly_hours = [], []
         for key in keys:
             if key not in free:

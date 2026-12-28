@@ -86,3 +86,9 @@ Set `"route_tiers":{"fast":1,"expert":2}` on the snapshot and `"min_tier":2` on 
 Capabilities can differ at the same tier. Set `"route_capabilities":{"a":["text"],"b":["text","audio"]}` on the snapshot and `"requires":["text","audio"]` on the job. Every requested label must match exactly on a single route. Only declare features verified on the actual channel. This check is optional and applies alongside the tier and the job's approved cost map.
 
 `next_check` controls planning cadence. Optional `exhausted_resets` gives the latest reset among zero-balance windows per route when all its readings are valid. A depleted planning allowance alone does not qualify. It is a reminder to verify fresh readings. It never grants permission to dispatch.
+
+### When a fallback cannot do the job
+
+A text-only route can be worth watching even when the task needs a drawing. Its approaching reset still brings the next balance check forward. It cannot shorten the qualified route’s budget period for this job. The same applies to a route below the required tier or without a complete positive cost estimate. A different ready job that can use the fallback makes its window relevant again. Always keep the original budget through early checks.
+
+This ordering draws on the [AgentCompass routing gates](https://github.com/akiiwa-games/AgentCompass-Router/blob/main/docs/technical-reference.md) (MIT). The planner checks eligibility locally and never starts a model.

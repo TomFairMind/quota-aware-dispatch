@@ -35,6 +35,41 @@ class DispatchTests(unittest.TestCase):
     def assignments(self):
         return plan(self.data, NOW)["assignments"]
 
+    def test_unqualified_route_only_affects_next_check(self):
+        for reason in ("capability", "tier", "missing estimate", "zero"):
+            with self.subTest(reason=reason):
+                self.setUp()
+                self.data["pools"]["soon"] = pool("weekly", 2)
+                self.data["routes"]["b"] = ["soon"]
+                self.data["route_capabilities"] = {"a": ["draw"], "b": ["draw"]}
+                self.data["route_tiers"] = {"a": 3, "b": 3}
+                task = job("fits", weekly=4)
+                task.update(requires=["draw"], min_tier=3)
+                task["costs"]["b"] = {"soon": 1}
+                if reason == "capability":
+                    self.data["route_capabilities"]["b"] = []
+                elif reason == "tier":
+                    self.data["route_tiers"]["b"] = 1
+                elif reason == "missing estimate":
+                    task["costs"]["b"] = {}
+                else:
+                    task["costs"]["b"]["soon"] = 0
+                self.data["jobs"] = [task]
+                out = plan(self.data, NOW)
+                self.assertEqual(out["check_minutes"], 15)
+                self.assertEqual(out["assignments"], [{"job": "fits", "route": "a"}])
+                self.assertEqual(out["budget_until"], timestamp(4))
+
+    def test_qualified_alternative_keeps_shorter_clock(self):
+        self.data["pools"]["soon"] = pool("weekly", 2)
+        self.data["routes"]["b"] = ["soon"]
+        task = job("fits", weekly=4)
+        task["costs"]["b"] = {"soon": 1}
+        self.data["jobs"] = [task]
+        out = plan(self.data, NOW)
+        self.assertEqual(out["assignments"], [{"job": "fits", "route": "b"}])
+        self.assertNotIn("budget_until", out)
+
     def test_monitor_only_clock_does_not_cut_usable_budget(self):
         self.data["jobs"] = [job("fits", weekly=4)]
         self.data["pools"]["watch"] = pool("weekly", 2)
