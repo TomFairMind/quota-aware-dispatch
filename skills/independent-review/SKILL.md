@@ -38,3 +38,11 @@ From this skill directory, run `python3 scripts/review.py INPUT.json` or pipe JS
 ## Optional team workflow
 
 With both sibling skills installed, run `python3 scripts/team.py plan CASE.json SNAPSHOT.json`. A single job named `review` offers the allowed routes and per-window costs. The planner splits that job into one per required reviewer, respecting priority, limits and state. Wait on a `hold`. For `ready`, send only `packet` to fresh reviewers after checking its contents. Keep `request` locally and fill in returned receipts and verified decisions. Use `python3 scripts/team.py finish CASE.json REQUEST.json` with the same roster. Compare the question and evidence to the original packet before finishing. Only a fully reviewed request yields a proposed entry. Check it before saving anything. Both commands default to `codex claude gemini`. Use the same `--required NAME NAME ...` on both commands for a different roster.
+
+## Resume a review
+
+Retain a private copy of the ready plan. Record the coordinator's first pass before looking at peer replies. Update the saved request with verified, returned receipts. Keep pending work in the fresh snapshot's per-window estimates. Remove or mark non-ready any unrelated jobs already started.
+
+- Run `python3 scripts/team.py plan CASE.json FRESH.json --resume SAVED.json`. Missing replies default to hold. Add `--unstarted NAME ...` only after confirming **every** missing reviewer never started. An interrupted run, timeout or missing response needs investigation. Check the latest original run before any launch.
+- A ready result lists only the remaining review assignments plus eligible unrelated jobs. Send only the checked packet to the named reviewers. Never give them the saved plan or another answer. Keep the original saved file unchanged. A hold keeps the group off the schedule. A collected result still needs verification.
+- Use `python3 scripts/team.py finish CASE.json REQUEST.json --resume SAVED.json` with the original roster. It compares the original packet and saved first passes. Only the supplied strings are checked. Verify any referenced files separately and create a new revision on changes. The helper has no live connection, lock or automatic retry.

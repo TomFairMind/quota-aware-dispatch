@@ -1,6 +1,6 @@
-# NodiMesh
+# AwakeMesh
 
-**Quota-aware AI task planning, independent review and handoffs** for Codex, Claude Code and Gemini CLI. Choose a team for each task, compare independent answers and pick up from a verified checkpoint on another device. The repository and install name remain `quota-aware-dispatch`. Setup installs three local skills only. Cloud connections, access and shared storage require separate setup. Your project still owns the final review.
+**Plan tasks across Codex, Claude Code and Gemini CLI using subscription limits.** AwakeMesh selects capable routes, keeps independent reviews separate and helps you resume unfinished work on another device. The repository and install name remain `quota-aware-dispatch`. Setup installs three local skills only. Cloud connections, access and shared storage require separate setup. Your project still owns the final review.
 
 [简体中文](README.zh-CN.md) · [Download the current suite](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [Offline demo](demo.py) · [Share feedback](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT](LICENSE)
 
@@ -94,7 +94,18 @@ python3 -B -m unittest discover -s tests
 3. **Finish.** Pass the filled request object as the second file. Compare the source, case, revision and roster with the saved plan. For custom rosters pass the same `--required a b c` on both commands. A missing reviewer or unresolved finding yields a null proposal. A completed review can confirm defects. A proposal by itself has no effect.
 4. **Hand off.** Inspect the `proposal` object, then pass just that object as the entry to [handoff record](skills/shared-handoff/SKILL.md#record-one-decision). Only a separately verified, accepted entry can replace an earlier decision. Keep the review evidence available to authorized readers.
 
-Use a new revision for any source change. The helpers rely on accurate labels and real receipts. They cannot detect a silent edit under the same revision, erase context or remove sensitive details from evidence. Keep snapshots, case files, answers and logs outside the repository. Use synthetic data in issues.
+### Resume an interrupted review
+
+Suppose two reviewers have returned and you switch devices. Save the original `ready` plan privately with those receipts in its `request`. Check the last worker in the original runner. Only if Gemini **never started**, use a fresh snapshot with any pending work accounted for and run
+
+```sh
+python3 "$team" plan case.json fresh.json --resume saved.json --unstarted gemini
+python3 "$team" finish case.json filled-request.json --resume saved.json
+```
+
+Between these commands, check for `ready`, send just the blind packet to Gemini, and complete the request with the real reply and evidence checks. Unclear start status means wait. Once all receipts are present, `collected` means no more assignments are needed. [Detailed steps](skills/independent-review/SKILL.md#resume-a-review).
+
+Keep the saved plan separate from the final request. With `--resume`, the helper checks the supplied question, evidence, revision and roster. At finish it also checks saved first passes. The host must verify identities, upstream files and actual run state. Start a new revision when a source changes. Keep private files outside the repository.
 
 ## Planning details
 
@@ -118,12 +129,14 @@ For live input, use [the adapters and panel format](skills/quota-aware-dispatch/
 
 - **Shared budgets.** Assigning one task reduces capacity for every route using that pool.
 - **Uncertain readings.** Missing limits, stale samples, unconfirmed billing and expired windows block affected routes. Declare all applicable limits in the input.
-- **Reset boundaries.** Weekly pacing aims to leave 2%. Short windows act as hard eligibility checks. No automated credit redemption or paid fallback.
+- **Reset boundaries.** Weekly pacing aims to leave 2%. A check triggered by an idle account does not grant a new spending interval. The tightest applicable window limits each route. A zero balance in two windows requires checking both resets. No automated credit redemption or paid fallback.
 - **Privacy.** Use opaque IDs and synthetic examples. The planner never needs credentials or document contents. No background service, telemetry or persistent job state.
 
 The unit is a percentage point of one specific allowance. Providers define these differently. Estimates do not enforce a hard token budget. The plan is a snapshot, and concurrent activity can change it.
 
 ## Related work
+
+See [eight source comparisons and their tests](SOURCES.md) for the changes to routing, resuming reviews and handling duplicate replies.
 
 We compared [schmear's routing guide](https://github.com/kevin1chun/schmear/blob/main/docs/guide.md#routing), [quota-router's reservations](https://github.com/nikeru8/quota-router) and [tokensleft's consumption forecasts](https://github.com/tokensleft/tokensleft). The transferable ideas are time-to-reset pacing, reserving work before it appears in a reading, and comparing observed spend to a target. This implementation uses its own decision rules and has no runtime dependency on those projects.
 

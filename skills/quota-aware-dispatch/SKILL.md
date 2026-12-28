@@ -16,10 +16,10 @@ Produce one plan from observed limits. Keep the user's existing task runner and 
 
 ## Plan and act
 
-- Use opaque job IDs. Supply only authorized, capable routes for each job. For mandatory independent reviews, plan separate jobs with their required routes and wait for all receipts. Keep data local if access limits preclude forwarding it.
+- Use opaque job IDs. Supply only authorized, capable routes for each job. Use `requires` with verified `route_capabilities` for specific inputs such as audio. Check the actual channel before relying on a model name. For mandatory independent reviews, plan separate jobs with their required routes and wait for all receipts. Keep data local if access limits preclude forwarding it.
 - Estimate costs from comparable completed batches in each window's own units. If samples are weak, offer a small bounded pilot with an explicit conservative estimate. Hold work without such an estimate.
 - Run `python3 scripts/dispatch.py snapshot.json`. Use `--at` only to replay a fixture. Inspect assigned jobs, held reasons, remaining budgets and next check. The planner neither runs jobs nor schedules checks.
-- Prefer useful work within budget. Use the pace signal to expand or shrink the next batch. Do not burn quota on retries, artificial tasks, or work already assigned. Recheck active work and data freshness before dispatch. An old plan is unsafe to replay.
+- Prefer useful work within budget. Use the pace signal to expand or shrink the next batch. Do not burn quota on retries, artificial tasks, or work already assigned. Recheck active work and data freshness before dispatch. If `budget_until` is later than `next_check`, reconcile that same allocation at the earlier check. Keep the original baseline and do not open a second budget. An old plan is unsafe to replay.
 - Execute only through an already permitted runner when the user authorized execution. Respect spending limits and any coordinator-wide stop rule. Hand each worker a bounded task, evidence scope, stop point and required receipt. Record actual starts, results and unresolved gaps in the existing workflow.
 - Verify results against originals. If there is nothing actionable, keep routine monitoring quiet. Report concrete blockers, not routine polling. A reminder about an expiring credit is never permission to use it.
 

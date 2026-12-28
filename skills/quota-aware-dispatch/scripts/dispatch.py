@@ -5,6 +5,7 @@ import json
 import math
 import sys
 from datetime import datetime, timedelta, timezone
+from itertools import groupby
 
 UTC = timezone.utc
 # Hours remaining, reserve in percentage points, check interval in minutes.
@@ -89,6 +90,13 @@ def inspect_pool(pool, now):
     return None
 
 
+def capabilities(labels):
+    if not isinstance(labels, list) or not all(
+            isinstance(label, str) and label and label == label.strip() for label in labels):
+        raise ValueError("capabilities must be a list of trimmed names")
+    return frozenset(labels)
+
+
 def plan(data, now):
     if now.tzinfo is None:
         raise ValueError("clock needs a timezone")
@@ -109,6 +117,12 @@ def plan(data, now):
            for j in jobs):
         raise ValueError("minimum tiers must be positive integers")
 
+    declared = data.get("route_capabilities", {})
+    if not isinstance(declared, dict):
+        raise ValueError("route_capabilities must be a map")
+    offered = {r: capabilities(tags) for r, tags in declared.items()}
+    needed = {j["id"]: capabilities(j.get("requires", [])) for j in jobs}
+
     report, hours, free = {}, {}, {}
     for key, pool in pools.items():
         error = inspect_pool(pool, now)
@@ -118,6 +132,25 @@ def plan(data, now):
         hours[key] = (instant(pool["reset_at"]) - now).total_seconds() / 3600
     interval = min((cadence(h) for k, h in hours.items()
                     if pools[k]["kind"] == "weekly"), default=240)
+    # Exclude watched-only and depleted windows from this batch's spending clock.
+    def above_reserve(k):
+        if k not in hours:
+            return False
+        floor = band(hours[k])[1]
+        if pools[k]["kind"] == "weekly":
+            floor = max(floor, 2)
+        return pools[k]["remaining_pct"] - pools[k]["pending_pct"] > floor
+
+    active = set()
+    for job in jobs:
+        if job.get("state") != "ready":
+            continue
+        for route in job["costs"]:
+            keys = routes.get(route)
+            if isinstance(keys, list) and all(above_reserve(k) for k in keys):
+                active.update(keys)
+    budget_minutes = min((cadence(hours[k]) for k in active
+                          if pools[k]["kind"] == "weekly"), default=interval)
     for k, h in hours.items():
         pool = pools[k]
         left, pending = pool["remaining_pct"], pool["pending_pct"]
@@ -126,7 +159,8 @@ def plan(data, now):
         result = report[k] = {"reserve_pct": reserve}
         if pool["kind"] == "weekly":
             target = max(0, left - 2) / h
-            cap = min(cap, target * min(h, interval / 60))
+            minutes = budget_minutes if k in active else interval
+            cap = min(cap, target * min(h, minutes / 60))
             result.update(target_pct_per_hour=round(target, 6), pace=pace(pool))
         free[k] = max(0, cap - pending)
         result["budget_pct"] = round(free[k], 6)
@@ -134,38 +168,56 @@ def plan(data, now):
     def evaluate(name, costs, job):
         if tiers.get(name, 0) < job.get("min_tier", 0):
             return None, "tier unknown or below minimum"
+        if not needed[job["id"]].issubset(offered.get(name, ())):
+            return None, "required capability missing or unknown"
         optional = job.get("essential") is not True
         keys = routes.get(name)
         if (not isinstance(keys, list) or not keys or not isinstance(costs, dict)
                 or len(set(keys)) != len(keys) or set(keys) != set(costs)):
             return None, "route or cost coverage incomplete"
-        weekly = []
+        capacity, weekly_hours = [], []
         for key in keys:
             if key not in free:
                 return None, f"{key} unavailable"
             cost = points(costs[key])
             if not cost or free[key] <= 0 or (cost > free[key] and not math.isclose(cost, free[key], rel_tol=1e-12)):
                 return None, f"{key} insufficient or zero estimate"
+            capacity.append(free[key] / cost)
             if pools[key]["kind"] == "weekly":
                 if optional and report[key]["pace"] == "essentials_only":
                     return None, f"{key} above target pace"
-                weekly.append(free[key] / cost)
+                weekly_hours.append(hours[key])
         # Compare capacity in equivalent jobs. Never add points from different windows.
-        if not weekly:
+        if not weekly_hours:
             return None, "no weekly budget"
-        return (min(weekly), -min(hours[k] for k in keys if pools[k]["kind"] == "weekly")), None
+        return (min(capacity), -min(weekly_hours)), None
 
-    def order(job):
-        # Protect constrained jobs at the same priority. Re-evaluate after each award.
+    def options(job, largest):
         eligible = 0
         if job.get("state") == "ready":
             for route, costs in job["costs"].items():
                 _, error = evaluate(route, costs, job)
-                eligible += error is None
-        return -job["priority"], eligible
+                if error is None:
+                    eligible += 1
+                    for k, cost in costs.items():
+                        largest[k] = max(largest.get(k, 0), cost)
+        return eligible
+
+    def ordered_jobs():
+        by_priority = sorted(jobs, key=lambda j: -j["priority"])
+        for _, group in groupby(by_priority, key=lambda j: j["priority"]):
+            remaining = {j["id"]: j for j in group}
+            while remaining:
+                largest = {}
+                order = sorted(remaining, key=lambda jid: options(remaining[jid], largest))
+                for jid in order:
+                    yield remaining.pop(jid)
+                    # Budgets only fall. Resort when a previously viable option may no longer fit.
+                    if any(free[k] < cost for k, cost in largest.items()):
+                        break
 
     assignments, held = [], []
-    for job in sorted(jobs, key=order):
+    for job in ordered_jobs():
         jid = job["id"]
         if job.get("state") != "ready":
             held.append({"job": jid, "reason": "not ready"})
@@ -187,9 +239,22 @@ def plan(data, now):
 
     for key, amount in free.items():
         report[key]["unassigned_pct"] = round(amount, 6)
-    return {"check_minutes": round(interval, 6),
-            "next_check": (now + timedelta(minutes=interval)).isoformat(),
-            "pools": report, "assignments": assignments, "held": held}
+    result = {"check_minutes": round(interval, 6),
+              "next_check": (now + timedelta(minutes=interval)).isoformat(),
+              "pools": report, "assignments": assignments, "held": held}
+    if budget_minutes > interval:
+        result["budget_until"] = (now + timedelta(minutes=budget_minutes)).isoformat()
+    # Zero actual balance and a spent interval allowance are different signals.
+    exhausted = {}
+    for route, keys in routes.items():
+        if not isinstance(keys, list) or not all(k in hours for k in keys):
+            continue
+        resets = [instant(pools[k]["reset_at"]) for k in keys if pools[k]["remaining_pct"] == 0]
+        if resets:
+            exhausted[route] = max(resets).isoformat()
+    if exhausted:
+        result["exhausted_resets"] = exhausted
+    return result
 
 
 def main():

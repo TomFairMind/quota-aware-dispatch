@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install NodiMesh skills locally. No model calls or account changes."""
+"""Install AwakeMesh skills locally. No model calls or account changes."""
 import argparse
 from pathlib import Path
 import shutil

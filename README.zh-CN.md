@@ -1,6 +1,6 @@
-# NodiMesh · 星织
+# AwakeMesh · 萤络
 
-**多 AI 额度调度、独立复核与跨设备交接**。让不同 AI 和设备按任务组队。根据订阅余量安排工作，让各方独立复核，换设备从已核实的进度继续。
+**按订阅余量和任务要求，给 Codex、Claude 和 Gemini 分工。** 三方独立复核，换设备时只接着做确认还没开始的部分。
 
 仓库和安装名仍用 `quota-aware-dispatch`。默认只安装三个本地技能，支持 Codex、Claude Code 和 Gemini CLI。云端协作需另配连接、权限和共享位置，结果由原项目验收。
 
@@ -96,7 +96,21 @@ python3 -B -m unittest discover -s tests
 3. **核对结果。** 以填好的 `request` 对象作为 `finish` 的第二个文件。核对问题、证据、版本和原计划一致。自选人员时，两步都用同一组 `--required a b c`。少人或有未核实意见时，`proposal` 为空。已完成复核也可能意味着确认了错误。
 4. **保留经验。** 检查建议后，可把 `proposal` 对象交给 [handoff record](skills/shared-handoff/SKILL.md#record-one-decision)。建议不会自动生效。只有经核实后另行采纳的新决定才能替代旧决定，旧记录仍然保留。
 
-证据改变时请更新版本号。脚本不能验证审核者身份、发现同一版本下偷偷改动的资料或自动清除正文中的隐私。真实用量、案例、回复和日志请放在仓库之外，公开问题只用虚构数据。
+### 换设备后继续复核
+
+例如两方已交卷，第三方没有回音。先保留原来的 `ready` 计划，把已核实的回执放进其中的 `request`。查原执行记录，确认 Gemini 从未启动后，才用新额度快照继续。
+
+```sh
+python3 "$team" plan case.json fresh.json --resume saved.json --unstarted gemini
+```
+
+若返回 `ready`，只把 `packet` 给 Gemini。保留原文件，将补齐回执并逐项核实的 `request` 单独存好，再执行
+
+```sh
+python3 "$team" finish case.json filled-request.json --resume saved.json
+```
+
+状态不明就等，不能凭超时重发。回执齐全时返回 `collected`，仍需核实意见。带 `--resume` 会比对问题、证据、版本和人员，收尾时还会核对已保存的首审意见。审核者身份、原文件与实际启动状态由原工作流确认。真实记录请放在仓库之外。
 
 ## 额度计算
 
@@ -105,6 +119,7 @@ python3 -B -m unittest discover -s tests
 - 有效周刷新点越近，检查间隔从 4 小时逐步缩短到 15 分钟。读数失效、计费不清或任务状态不明时暂缓对应任务。
 - 只输出计划。不会登录账号、读取凭据、启动后台任务、消费重置卡或触发付费。实际执行由你已有的授权工作流负责。请勿上传真实用量文件或私人资料。
 
-- 可用 `min_tier` 设置能力下限。已声明下限时，能力级别未知或低于要求的端会暂缓。
+- 同优先级下，每分完一单就重算剩余任务能去哪。用 `min_tier` 设置等级下限，用 `requires` 指定能力，例如听音频。缺能力的端即使模型等级更高也不会接单。
+- `next_check` 表示下次检查时间。若 `budget_until` 更晚，提前检查时只核对原预算，不能重新发一份。多个额度同时用尽时，`exhausted_resets` 给出其中最晚的已知重置时间。缺读数时不推算，重置后重新核实。
 
-[设计参考与来源](README.md#related-work) · [MIT 许可证](LICENSE)
+[八个开源项目的取舍和测试](SOURCES.md) · [设计参考与来源](README.md#related-work) · [MIT 许可证](LICENSE)

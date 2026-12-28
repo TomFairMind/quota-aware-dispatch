@@ -1,4 +1,6 @@
 import json
+import os
+import tempfile
 import subprocess
 import sys
 import unittest
@@ -23,6 +25,18 @@ class HandoffTests(unittest.TestCase):
         self.case = json.loads(SAMPLE.read_text(encoding="utf-8"))
         self.new = dict(id="e2", state="accepted", revision="r2", text="Count loose units.",
                         source="r2 inventory, row 2", supersedes="e1")
+
+    def test_utf8_roundtrip_with_bom_and_different_console_encoding(self):
+        self.case["question"] = "萤络 · 核对数量"
+        raw = json.dumps(self.case, ensure_ascii=False).encode("utf-8-sig")
+        env = dict(os.environ, PYTHONIOENCODING="gbk")
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "case.json"
+            path.write_bytes(raw)
+            for source in (str(path), "-"):
+                args = [sys.executable, "-B", str(SCRIPT), "blind", source]
+                output = subprocess.check_output(args, env=env, input=raw, stderr=subprocess.PIPE)
+                self.assertEqual(json.loads(output.decode("utf-8"))["question"], self.case["question"])
 
     def test_blind_stdin_has_only_current_material(self):
         self.case["entries"][0]["text"] = "PRIOR_DECISION"

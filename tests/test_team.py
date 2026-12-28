@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 from runpy import run_path
 import subprocess
@@ -29,6 +30,126 @@ class TeamTests(unittest.TestCase):
 
     def finish(self):
         return team["finish"](self.case, self.request, NAMES)
+
+    def test_reordered_receipts_do_not_duplicate_a_proposal(self):
+        self.request["receipts"][2]["findings"] = [
+            dict(id="F2", severity="medium", claim="Check unit", source="Row 2")]
+        self.request["decisions"].append(dict(id="F2", status="rejected", basis="Unit given"))
+        self.case["entries"].append(self.finish()["proposal"])
+        self.request["receipts"].reverse()
+        self.assertIsNone(self.finish()["proposal"])
+        self.request["decisions"][1]["basis"] = "New evidence"
+        self.assertIsNotNone(self.finish()["proposal"])
+
+    def test_same_review_already_accepted_is_not_proposed_again(self):
+        self.case["entries"].append(dict(self.finish()["proposal"], state="accepted"))
+        self.assertIsNone(self.finish()["proposal"])
+
+    def partial(self):
+        saved = self.plan()
+        saved["request"]["receipts"] = self.request["receipts"][:2]
+        return saved
+
+    def resume(self, saved, *unstarted):
+        return team["prepare"](self.case, self.snapshot, NAMES, CLOCK, saved, unstarted)
+
+    def test_resume_only_verified_unstarted_no_double_charge(self):
+        saved = self.partial()
+        self.snapshot["pools"]["claude-week"]["remaining_pct"] = 0
+        result = self.resume(saved, "gemini")
+        self.assertEqual(result["status"], "ready")
+        self.assertEqual(result["plan"]["assignments"], [{"job": "review/gemini", "route": "gemini"}])
+        self.assertEqual(result["request"], saved["request"])
+        self.assertEqual(set(result["packet"]), {"case", "revision", "question", "evidence"})
+        self.assertNotIn(self.request["receipts"][1]["evidence"], json.dumps(result["packet"]))
+        quota = result["plan"]["pools"]["codex-week"]
+        self.assertEqual(quota["budget_pct"], quota["unassigned_pct"])
+
+        result["request"]["receipts"][0]["evidence"] = "Rewritten"
+        self.assertNotEqual(result["request"], saved["request"])
+
+    def test_resume_cli_using_old_plan_format(self):
+        args = [sys.executable, "-IB", str(ROOT / "skills" / TEAM), "plan",
+                str(ROOT / "examples/handoff.json"), str(ROOT / "examples/team.json"),
+                "--at", CLOCK, "--resume", "-"]
+        raw = json.dumps(self.partial())
+        hold = json.loads(subprocess.check_output(args, input=raw, text=True))
+        self.assertEqual(hold["status"], "hold")
+        ready = json.loads(subprocess.check_output(args + ["--unstarted", "gemini"],
+                                                   input=raw, text=True))
+        self.assertEqual(ready["status"], "ready")
+        self.assertEqual(len(ready["plan"]["assignments"]), 1)
+        rejected = subprocess.run(args, input="null", text=True, capture_output=True)
+        self.assertEqual(rejected.returncode, 2)
+        self.assertEqual(rejected.stdout, "")
+
+    def test_team_outputs_utf8_even_on_a_legacy_console(self):
+        self.case["question"] = "萤络 · 核对数量"
+        raw = json.dumps(self.case, ensure_ascii=False).encode("utf-8")
+        args = [sys.executable, "-B", str(ROOT / "skills" / TEAM), "plan", "-",
+                str(ROOT / "examples/team.json"), "--at", CLOCK]
+        out = subprocess.check_output(args, input=raw, env=dict(os.environ, PYTHONIOENCODING="gbk"))
+        self.assertEqual(json.loads(out.decode("utf-8"))["packet"]["question"], self.case["question"])
+
+    def test_no_second_copy_via_reserved_job_id(self):
+        saved = self.partial()
+        self.snapshot["jobs"].append(dict(self.snapshot["jobs"][0], id="review/claude"))
+        with self.assertRaises(ValueError):
+            self.resume(saved, "gemini")
+
+    def test_resume_unknown_running_or_unfunded_never_replays(self):
+        saved = self.partial()
+        for state, names in [("ready", []), ("running", ["gemini"]), ("blocked", ["gemini"])]:
+            self.snapshot["jobs"][0]["state"] = state
+            out = self.resume(saved, *names)
+            self.assertEqual(out["waiting"], ["gemini"])
+            self.assertIsNone(out["packet"])
+            self.assertEqual(out["plan"]["assignments"], [])
+        self.snapshot["jobs"][0]["state"] = "ready"
+        self.snapshot["pools"]["agy-session"]["remaining_pct"] = 1
+        self.assertEqual(self.resume(saved, "gemini")["status"], "hold")
+
+    def test_resume_collected_needs_no_new_assignments_or_approval(self):
+        saved = self.partial()
+        saved["request"]["receipts"] = self.request["receipts"]
+        out = self.resume(saved)
+        self.assertEqual(out["status"], "collected")
+        self.assertIsNone(out["packet"])
+        self.assertEqual(out["plan"]["assignments"], [])
+        self.assertIsNone(team["finish"](self.case, out["request"], NAMES, saved)["proposal"])
+
+    def test_resume_rejects_wrong_packet_roster_and_started_names(self):
+        for names in [("claude",), ("gemini", "gemini"), ("other",)]:
+            with self.assertRaises(ValueError):
+                self.resume(self.partial(), *names)
+        saved = self.partial()
+        saved["request"]["required"].pop()
+        with self.assertRaises(ValueError):
+            self.resume(saved)
+        saved = self.partial()
+        self.case["evidence"][0] = "Different source with same revision label"
+        with self.assertRaises(ValueError):
+            self.resume(saved, "gemini")
+        with self.assertRaises(ValueError):
+            team["finish"](self.case, self.request, NAMES, saved)
+
+    def test_finish_preserves_saved_first_pass(self):
+        saved = self.plan()
+        saved["request"]["receipts"] = example("review")["receipts"][:1]
+        self.assertIsNotNone(team["finish"](self.case, self.request, NAMES, saved)["proposal"])
+        self.request["receipts"][0]["evidence"] = "Edited after reading peers"
+        with self.assertRaises(ValueError):
+            team["finish"](self.case, self.request, NAMES, saved)
+
+    def test_partial_confirmation_holds_group_without_blocking_other_work(self):
+        saved = self.plan()
+        saved["request"]["receipts"] = self.request["receipts"][:1]
+        self.snapshot["jobs"].append(dict(id="other", priority=1, state="ready",
+                                          costs={"claude": {"claude-session": 9, "claude-week": 2}}))
+        out = self.resume(saved, "gemini")
+        self.assertEqual(out["status"], "hold")
+        self.assertEqual(out["plan"]["assignments"], [{"job": "other", "route": "claude"}])
+        self.assertIsNone(out["packet"])
 
     def test_roster_and_blind_packet(self):
         result = self.plan()

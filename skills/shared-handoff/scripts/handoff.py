@@ -56,6 +56,7 @@ def handoff(action, data, entry=None):
         raise ValueError("only record takes an entry")
     active = active_entries(data["entries"])
     packet = {key: data[key] for key in PUBLIC}
+    packet["evidence"] = list(data["evidence"])
     if action == "resume":
         packet["entries"] = [
             {**row, "stale": row["revision"] != revision} for row in active
@@ -72,12 +73,13 @@ def unique_fields(pairs):
 
 def read_json(name):
     if name == "-":
-        return json.load(sys.stdin, object_pairs_hook=unique_fields)
-    with open(name, encoding="utf-8") as stream:
+        return json.load(sys.stdin.buffer, object_pairs_hook=unique_fields)
+    with open(name, encoding="utf-8-sig") as stream:
         return json.load(stream, object_pairs_hook=unique_fields)
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("blind", "resume", "record"))
     parser.add_argument("input", help="case JSON file or - for stdin")

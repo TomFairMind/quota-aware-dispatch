@@ -1,8 +1,10 @@
-# NodiMesh across devices
+# AwakeMesh across devices
 
 A local skill can prepare a job. Something that stays online must still start it. This trial uses a private GitHub repository and three participants. One coordinates this batch. A different participant can coordinate the next one if it has the right access. Use existing accounts and their built-in scheduling tools. A public installation link cannot grant those permissions.
 
 **First check the connections.** Verify that the coordinator can read and write the test folder, each reviewer can create its own branch, and the coordinator can read both branches. If a provider cannot run in the cloud, leave its part pending. A desktop timer and a remote development environment are different capabilities. Check current subscription coverage, shared limits, extra charges and project access before scheduling. Skip a provider if billing or capacity is unclear.
+
+When the coordinator changes, check the original run before handing over. A missing receipt can mean a worker is still running. For reviews using the local team format, see [how to resume](skills/independent-review/SKILL.md#resume-a-review). Keep private plans out of reviewer branches.
 
 ## Try one harmless job
 
