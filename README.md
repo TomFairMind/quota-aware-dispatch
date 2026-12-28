@@ -1,6 +1,6 @@
 # QuantaOrbit
 
-Three Agent Skills for Codex, Claude Code and Gemini CLI. Plan tasks around subscription limits, compare independent reviews and resume from a verified handoff.
+**Quota-aware AI task planning, independent review and handoffs** for Codex, Claude Code and Gemini CLI. QuantaOrbit is the display name of the `quota-aware-dispatch` suite. All three skills run locally.
 
 [简体中文](README.zh-CN.md) · [Download the current suite](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [Offline demo](demo.py) · [Share feedback](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT](LICENSE)
 
@@ -12,7 +12,7 @@ An assistant with file and terminal access can do the setup. A chat-only assista
 
 **For the installing agent** — When the user asks to install, review the source and destination first. Extract the [ZIP](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) and run `python3 -B install.py --setup` from its root with Python 3.10+. Git is optional. This installs for the current user. It detects clients on PATH, shares `~/.agents/skills` between Codex and Gemini CLI, and uses `~/.claude/skills` for Claude Code. Conflicting files stop setup. For a project-only install, use an explicit destination below.
 
-Setup checks the copies and replays an offline example using the installed scripts. In a fresh session, check the three identifiers below in the client's skills list. Report file verification, client discovery and cloud connectivity separately. Mark unverified steps as unknown. Leave project trust unchanged.
+Setup checks the copies and replays an offline example using the installed scripts. Check the three identifiers below in a fresh session. Use `/skills` in [Codex CLI](https://developers.openai.com/codex/skills/) or [Claude Code](https://code.claude.com/docs/en/commands) and `/skills list` in [Gemini CLI](https://geminicli.com/docs/cli/skills/). If any are missing, check the installation path and workspace trust before reinstalling. Report file verification, client discovery and cloud connectivity separately. Mark unverified steps as unknown. Leave project trust unchanged.
 
 **Cloud access is separate.** Setup does not log in, read live quotas, dispatch work or enable billing. Cross-device handoffs require access to the same evidence revision. For already connected hosts, see the [cloud relay test](CLOUD.md).
 

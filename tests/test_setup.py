@@ -21,7 +21,11 @@ class SetupTests(TestCase):
         with TemporaryDirectory() as tmp:
             home = Path(tmp)
             hosts = ["codex", "claude", "gemini"]
-            self.assertEqual(self.run_setup(home, hosts).count("Offline demo passed"), 2)
+            log = self.run_setup(home, hosts)
+            self.assertEqual(log.count("Offline demo passed"), 2)
+            for expected in ("codex: /skills", "claude: /skills", "gemini: /skills list",
+                             "still unverified", "were not enabled", *installer["FILES"]):
+                self.assertIn(expected, log)
             self.assertEqual(len(list(home.rglob("SKILL.md"))), 6)
             self.assertEqual(self.run_setup(home, hosts).count("Already installed"), 2)
             self.assertFalse((home / ".gemini").exists())

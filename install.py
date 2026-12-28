@@ -70,7 +70,10 @@ def setup(home):
         if not checked["proposal"] or repeat["proposal"] is not None:
             raise ValueError(f"Offline handoff failed in {dest}")
         print("Offline demo passed. No model calls.")
-    print("Client discovery unverified. Check the three skills in a fresh session.")
+    print("Client discovery is still unverified. In a fresh session, look for", ", ".join(FILES))
+    for host in hosts:
+        command = "/skills list" if host == "gemini" else "/skills"
+        print(f"  {host}: {command}")
     print("Cloud dispatch, reviews and account connections were not enabled.")
 
 

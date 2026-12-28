@@ -1,6 +1,6 @@
 # QuantaOrbit · 智轨
 
-给 Codex、Claude Code 和 Gemini CLI 的三个协作技能。按订阅余量安排任务，让不同 AI 独立核对，换设备后从已确认的进度继续。
+**多 AI 额度调度、独立复核与跨设备交接**。智轨是 `quota-aware-dispatch` 的展示名。三个本地技能支持 Codex、Claude Code 和 Gemini CLI。
 
 [English](README.md) · [下载最新合集](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [额度输入格式](skills/quota-aware-dispatch/references/inputs.md) · [反馈试用体验](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT 许可证](LICENSE)
 
@@ -12,7 +12,7 @@
 
 **给安装助手**　用户明确要求安装时，先核对源码和目标环境。用 Python 3.10 或更新版本，在下载包解压后的根目录运行 `python3 -B install.py --setup`。无需 Git。该命令为当前用户安装，限于能从命令行找到的客户端。Codex 和 Gemini CLI 共用 `~/.agents/skills`，Claude Code 用 `~/.claude/skills`。已有不同内容会中止。只想在单个项目使用时，请用下方指定路径的方式。
 
-安装器会核对文件并用已安装的副本运行离线样例。另开一个会话，在客户端技能列表核对下表三个安装名。分别报告文件、客户端识别和云端连接状态。无法验证的写明待核。请保留项目原有的信任设置。
+安装器会核对文件并用已安装的副本运行离线样例。请助手另开会话，核对下表三个安装名。[Codex CLI](https://developers.openai.com/codex/skills/) 与 [Claude Code](https://code.claude.com/docs/en/commands) 用 `/skills`，[Gemini CLI](https://geminicli.com/docs/cli/skills/) 用 `/skills list`。有缺项先检查安装目录及项目信任状态，避免反复重装。分别报告文件、客户端识别和云端连接状态。无法验证的写明待核。请保留项目原有的信任设置。
 
 **云端需要另行连接。** 安装不会登录账号、读取余额、派单或开通付费服务。跨设备续做需要双方都能读取同一版材料。已有授权的执行端可参考[云端接力测试](CLOUD.md)。
 
