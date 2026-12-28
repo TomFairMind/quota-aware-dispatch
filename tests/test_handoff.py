@@ -58,6 +58,17 @@ class HandoffTests(unittest.TestCase):
         self.assertEqual(handoff("resume", updated)["entries"], [{**adopted, "stale": False}])
         self.assertEqual(self.case["entries"], [old])
 
+    def test_editing_a_record_does_not_rewrite_evidence_or_history(self):
+        original = json.loads(SAMPLE.read_text(encoding="utf-8"))
+        proposed = dict(self.new, state="proposed")
+        draft = handoff("record", self.case, proposed)
+        draft["entries"][0]["text"] = "Revised in the new draft"
+        draft["evidence"][0] = "Different source"
+        proposed["state"] = "accepted"
+        self.assertEqual(self.case, original)
+        self.assertEqual(draft["entries"][-1]["state"], "proposed")
+        self.assertEqual([e["id"] for e in handoff("resume", draft)["entries"]], ["e1"])
+
     def test_unrelated_decisions_survive_and_retired_targets_are_invalid(self):
         other = dict(self.new, id="other")
         del other["supersedes"]

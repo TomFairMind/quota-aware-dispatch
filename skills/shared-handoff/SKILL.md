@@ -42,4 +42,6 @@ Each entry needs a unique ID, current revision, state, brief text and a source t
 - Use `proposed` for an unverified suggestion. Even with `supersedes`, this leaves existing decisions active.
 - After authorized verification, append a fresh `accepted` entry with its own ID and source. To replace a decision, include its ID in `supersedes`. The old entry stays in history. A pending suggestion never counts as an accepted target.
 
+For Python callers, `handoff("record", case, entry)` returns a separate copy of the evidence and every entry. Editing the next draft leaves the source case intact. Changing the original suggestion later cannot silently accept the recorded copy. This follows the history preservation principle in [repo-memory](https://github.com/evgstrk/repo-context-skills/blob/main/skills/repo-memory/SKILL.md) ([MIT](https://github.com/evgstrk/repo-context-skills/blob/main/LICENSE)).
+
 All commands print JSON to stdout. Only `record` returns the complete document. To save a reviewed update manually, choose an unused filename and use shell overwrite protection, for example `(set -C; python3 scripts/handoff.py record case.json entry.json > case-next.json)`. Check the exit status and read back the new document before using it. Never redirect onto the input. Keep private case files outside public repositories.

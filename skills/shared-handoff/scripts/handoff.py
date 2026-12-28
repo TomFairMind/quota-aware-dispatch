@@ -51,7 +51,8 @@ def handoff(action, data, entry=None):
             raise ValueError("new entry must match the current revision")
         entries = [*data["entries"], entry]
         active_entries(entries)
-        return {**data, "entries": entries}
+        # Each validated row contains strings only. Keep the draft independent of both inputs.
+        return {**data, "evidence": list(data["evidence"]), "entries": [dict(row) for row in entries]}
     if action not in ("blind", "resume") or entry is not None:
         raise ValueError("only record takes an entry")
     active = active_entries(data["entries"])
