@@ -5,10 +5,11 @@ from pathlib import Path
 from runpy import run_path
 
 ROOT = Path(__file__).resolve().parent
+SKILLS = globals().get("SKILLS", ROOT / "skills")
 AT = "2030-05-01T12:00:00Z"
 ROSTER = ["codex", "claude", "gemini"]
-team = run_path(str(ROOT / "skills/independent-review/scripts/team.py"))
-handoff = run_path(str(ROOT / "skills/shared-handoff/scripts/handoff.py"))["handoff"]
+team = run_path(str(SKILLS / "independent-review/scripts/team.py"))
+handoff = run_path(str(SKILLS / "shared-handoff/scripts/handoff.py"))["handoff"]
 
 
 def example(name):
