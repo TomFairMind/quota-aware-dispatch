@@ -141,6 +141,43 @@ class TeamTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             team["finish"](self.case, self.request, NAMES, saved)
 
+    def test_late_claim_cannot_inherit_a_saved_decision_without_rechecking(self):
+        saved = self.partial()
+        saved["request"]["decisions"] = example("review")["decisions"]
+        finding = self.request["receipts"][1]["findings"][0]
+        late = dict(finding, claim="The count is 16.", source="Second check")
+        self.request["receipts"][2]["findings"] = [late]
+        with self.assertRaisesRegex(ValueError, "recheck"):
+            team["finish"](self.case, self.request, NAMES, saved)
+        self.request["decisions"].clear()
+        self.assertIsNone(team["finish"](self.case, self.request, NAMES, saved)["proposal"])
+        self.request["decisions"].append(dict(id="F1", status="confirmed",
+            basis="The new count assumes four loose units. Row 2 has three."))
+        result = team["finish"](self.case, self.request, NAMES, saved)
+        self.assertEqual(result["proposal"]["state"], "proposed")
+        self.assertEqual([c["claim"] for c in result["review"]["issues"][0]["claims"]],
+                         [finding["claim"], late["claim"]])
+
+    def test_different_wording_before_a_first_decision_is_valid(self):
+        saved = self.partial()
+        finding = self.request["receipts"][1]["findings"][0]
+        self.request["receipts"][2]["findings"] = [dict(finding, claim="One short, total 15.")]
+        result = team["finish"](self.case, self.request, NAMES, saved)
+        self.assertEqual(result["proposal"]["state"], "proposed")
+        self.assertEqual(len(result["review"]["issues"][0]["claims"]), 2)
+
+    def test_matching_claim_or_separate_issue_does_not_invalidate_saved_decision(self):
+        saved = self.partial()
+        saved["request"]["decisions"] = example("review")["decisions"]
+        finding = self.request["receipts"][1]["findings"][0]
+        self.request["receipts"][2]["findings"] = [
+            dict(finding, source="Independent count", severity="low"),
+            dict(finding, id="F2", claim="Two units missing."),
+        ]
+        self.request["decisions"].append(dict(id="F2", status="rejected", basis="Only one missing."))
+        result = team["finish"](self.case, self.request, NAMES, saved)
+        self.assertEqual(result["proposal"]["state"], "proposed")
+
     def test_partial_confirmation_holds_group_without_blocking_other_work(self):
         saved = self.plan()
         saved["request"]["receipts"] = self.request["receipts"][:1]

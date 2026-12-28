@@ -86,9 +86,20 @@ def finish(case, request, required, resume=None):
     result = check_request(case, request, required)
     if resume is not None:
         saved = check_saved(resume, packet)
-        check_request(case, saved, required)
+        previous = check_request(case, saved, required)
         if any(receipt not in request["receipts"] for receipt in saved["receipts"]):
             raise ValueError("a saved first pass is missing or changed")
+        # A later reviewer can reuse an issue ID for a claim the writer hasn't checked.
+        prior = {issue["id"]: issue for issue in previous["issues"]}
+        for issue in result["issues"]:
+            old = prior.get(issue["id"])
+            if not old or issue["status"] == "unresolved":
+                continue
+            if issue["status"] != old["status"] or issue["basis"] != old["basis"]:
+                continue
+            known = {c["claim"] for c in old["claims"]}
+            if any(c["claim"] not in known for c in issue["claims"]):
+                raise ValueError(f"new claim for {issue['id']}: recheck the basis or leave unresolved")
     proposed = None
     if result["status"] == "reviewed":
         outcomes = [f"{issue['id']} {issue['status']} ({issue['basis']})"
