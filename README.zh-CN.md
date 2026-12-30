@@ -1,10 +1,15 @@
 # AwakeMesh · 萤络
 
+[English](README.md) · **简体中文** · [Español](docs/intro/es.md) · [日本語](docs/intro/ja.md) · [Français](docs/intro/fr.md)
+
+> **One for all, all for one**<br>
+> 我为人人，人人为我。前人分享的开源工具帮我们做出了萤络。我们也把它开源，欢迎你拿去用、改进，再分享给更多人。
+
 **按订阅余量和任务要求，给 Codex、Claude 和 Gemini 分工。** 三方独立复核，换设备时只接着做确认还没开始的部分。
 
 仓库和安装名仍用 `quota-aware-dispatch`。三个本地技能支持 Codex、Claude Code 和 Gemini CLI，可选装 [Mac 版「AI 余量」](#ai-quota-for-mac)。云端协作需另配连接、权限和共享位置，结果由原项目验收。
 
-[English](README.md) · [下载最新合集](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [额度输入格式](skills/quota-aware-dispatch/references/inputs.md) · [反馈试用体验](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT 许可证](LICENSE)
+[下载最新合集](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [额度输入格式](skills/quota-aware-dispatch/references/inputs.md) · [反馈试用体验](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT 许可证](LICENSE)
 
 ## 同一份清单，各看各的
 

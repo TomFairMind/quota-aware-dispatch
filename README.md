@@ -1,8 +1,13 @@
 # AwakeMesh
 
-**Plan tasks across Codex, Claude Code and Gemini CLI using subscription limits.** AwakeMesh selects capable routes, keeps independent reviews separate and helps you resume unfinished work on another device. The repository and install name remain `quota-aware-dispatch`. The three skills work on their own. [AI Quota for Mac](#ai-quota-for-mac) is optional. Cloud connections, access and shared storage require separate setup. Your project still owns the final review.
+**English** · [简体中文](README.zh-CN.md) · [Español](docs/intro/es.md) · [日本語](docs/intro/ja.md) · [Français](docs/intro/fr.md)
 
-[简体中文](README.zh-CN.md) · [Download the current suite](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [Offline demo](demo.py) · [Share feedback](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT](LICENSE)
+> **One for all, all for one**<br>
+> We built AwakeMesh with tools others shared. We share ours so you can use them, improve them and pass them on.
+
+**Plan tasks across Codex, Claude Code and Gemini CLI using subscription limits.** AwakeMesh selects capable routes, keeps independent reviews separate and helps you resume unfinished work on another device. The repository and install name remain `quota-aware-dispatch`. Each of the three core skills works on its own. [AI Quota for Mac](#ai-quota-for-mac) is optional. Cloud connections, access and shared storage require separate setup. Your project still owns the final review.
+
+[Download the current suite](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [Offline demo](demo.py) · [Share feedback](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT](LICENSE)
 
 ## One list, different views
 
