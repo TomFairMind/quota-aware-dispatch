@@ -4,6 +4,10 @@
 
 [简体中文](README.zh-CN.md) · [Download the current suite](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [Offline demo](demo.py) · [Share feedback](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT](LICENSE)
 
+## One list, different views
+
+Try “Group my shopping by aisle. For work, just suggest changes.” Each person can keep their own view of a shared list. Opt in to learn from two clear corrections on different lists, or undo a change in plain language. Only the display order changes. [Examples and limits](skills/shared-handoff/preferences.md).
+
 ## Share one thing with another person
 
 Try “Show a friend how I organize recipes. Let me preview it and keep my chats private.” Share a family list, a tip with a friend, one project review with a colleague or a public request for help. Each person stays independent. Confirm consent and pass one text card manually through a channel you already use. The recipient chooses what to adopt. [See examples and limits](skills/shared-handoff/people.md). Included in `shared-handoff`. [Chinese offline walkthrough](examples/people.zh-CN.html) (download and open in a browser).

@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>萤络 · 和谁分享</title>
+<title>萤络 · 我的习惯与分享</title>
 <style>
 *{box-sizing:border-box}body{--paper:#fff;--ink:#182722;--sub:#566760;--line:#dae4df;--green:#006c55;--mint:#dcf4e9;--bg:#f3f6f3;--blue:#566eac;margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif}
 button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;border:0;border-radius:15px;background:none;padding:0}button:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:active{transform:scale(.985)}
@@ -20,9 +20,26 @@ label{display:block;font-weight:600;font-size:14px;margin:22px 0 8px}textarea{re
 @media(max-width:410px){main{padding:20px 16px 26px}h1{margin-top:23px}article{padding:17px}nav{gap:7px}textarea{min-height:147px}}
 @media(max-width:350px){textarea{min-height:176px}}
 @media(prefers-color-scheme:dark){body{--paper:#1c2623;--ink:#f0f7f4;--sub:#b6c5bd;--line:#394a43;--green:#84e4c0;--mint:#1e4236;--bg:#101715;--blue:#9dbfff}}
+.switch{display:flex;background:var(--line);padding:4px;border-radius:16px;margin-top:20px;gap:3px}.switch button{flex:1;min-height:41px;font-size:14px;font-weight:600;border-radius:12px;color:var(--sub)}.switch button[aria-pressed=true]{background:var(--paper);color:var(--green);box-shadow:0 1px 4px #143a2d15}
+#modes{margin:16px 0 12px}#personal ul{list-style:none;padding:0;margin:0}#personal li{display:flex;align-items:center;gap:10px;min-height:39px;font-size:15px;border-bottom:1px solid var(--line)}#personal li:last-child{border:0}#personal li small{margin-left:auto;font-size:13px}#personal li i{width:9px;height:9px;border-radius:50%;background:#e5983e}#personal li i.dairy{background:#6299da}
+#compare{border-top:1px solid var(--line);padding-top:12px;margin-top:8px}#explain{padding:14px 0}#step{background:var(--mint);color:var(--green);font-weight:600;flex:2}#step[hidden]{display:none}
 </style>
 <main>
 <header><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M5 20 13 6 26 12 19 26Z M5 20 26 12M13 6 19 26" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5" cy="20" r="4"/><circle cx="13" cy="6" r="4"/><circle cx="26" cy="12" r="5"/><circle cx="19" cy="26" r="4"/></svg>AwakeMesh · 萤络<span>离线体验</span></header>
+<div class="switch" aria-label="选择体验"><button id="mine">我的习惯</button><button id="together">和谁分享</button></div>
+<div id="personal" hidden>
+<h1>同一张清单，各看各的</h1>
+<p>试试你和家人一起买菜。这里用的是虚构清单，不会保存你的选择。</p>
+<div class="switch" id="modes" aria-label="试用排法"><button>自己定</button><button>只建议</button><button>让 AI 学</button></div>
+<article aria-live="polite">
+<section><h2 id="mytitle"></h2><span id="badge"></span></section>
+<ul id="items"></ul>
+<p id="compare"></p>
+<p id="explain"></p>
+<div class="actions"><button id="step"></button><button id="restore">恢复原样</button></div>
+</article>
+</div>
+<div id="social">
 <h1>想和谁一起做？</h1>
 <p>先选一个场景。只分享这一件事，其他内容留给自己。</p>
 <nav aria-label="选择关系">
@@ -40,6 +57,7 @@ label{display:block;font-weight:600;font-size:14px;margin:22px 0 8px}textarea{re
 <div class="actions"><button id="accept">模拟接收</button><button id="reject">模拟拒绝</button></div>
 <p id="decision"></p></details>
 </article>
+</div>
 <label for="prompt">把这句话交给你的 AI</label>
 <textarea id="prompt" spellcheck="false" readonly></textarea>
 <button id="copy">复制给我的 AI</button>
@@ -71,6 +89,45 @@ $('copy').onclick=async()=>{
  try{await navigator.clipboard.writeText(msg);if(msg===$('prompt').value)$('notice').textContent='已复制。粘贴到你自己的 AI 对话中即可。'}
  catch{if(msg===$('prompt').value){$('prompt').focus();$('prompt').select();$('notice').textContent='请长按上面的文字，选择复制。'}}
 };
-pick(0);
+// Fictional display snapshots from the local list helper. No live learning or storage.
+const demos=[
+ [['苹果 2 个','水果区'],['牛奶 1 升','冷藏区'],['梨 3 个','水果区']],
+ [['酸奶 2 盒','冷藏区'],['橙子 3 个','水果区'],['奶酪 1 包','冷藏区']],
+ [['香蕉 4 根','水果区'],['牛奶 2 升','冷藏区'],['柠檬 1 个','水果区'],['酸奶 3 盒','冷藏区']]
+];
+const modes=[...$('modes').children];
+const prompts=['以后我买菜时，把同一区域的东西排在一起。只改我看到的顺序，别动原清单和家人的排法。','我的购物清单先保留原顺序。你觉得可以少走回头路，就给我看一个建议，等我选择。','只在买菜时学习我的排法。等我在两份不同清单上明确做出同样的调整，再帮我自动排列。不要改变家人的习惯。','我的购物清单恢复原顺序，先别再自动调整。'];
+function preview(mode,n=0){
+ modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===mode)));
+ const rows=demos[n], grouped=mode===0||mode===2&&n===2;
+ const order=grouped?(n===2?[0,2,1,3]:[0,2,1]):rows.map((r,i)=>i);
+ $('mytitle').textContent=mode>=2?'第'+(n+1)+'份采购单':'我的采购单';
+ $('badge').textContent=grouped?'按区域':'原顺序';
+ $('items').replaceChildren(...order.map(i=>{
+   const li=document.createElement('li'), dot=document.createElement('i'), tag=document.createElement('small');
+   tag.textContent=rows[i][1];if(tag.textContent==='冷藏区')dot.className='dairy';
+   li.append(dot,rows[i][0],tag);return li;
+ }));
+ $('compare').textContent='家人仍按原顺序看 · '+rows.map(r=>r[0].split(' ')[0]).join('、');
+ $('explain').textContent=[
+  '你指定了按区域排。每一项的数量和单位都跟着保留。',
+  '建议把梨移到苹果后面，这样只去一次水果区。你同意才改。',
+  ['假设你想把梨和苹果放一起。点下面的按钮，模拟你第一次主动调整。','上次你把水果放在一起。这次要把酸奶和奶酪也放在一起吗？','两次都按区域调整了。这份新清单已经帮你排好，不习惯可以退回。'][n],
+  '已恢复原顺序，自动调整已停止。'
+ ][mode];
+ $('step').hidden=!(mode===1||mode===2&&n<2);
+ $('step').textContent=mode===1?'采用这个建议':n===0?'把水果放一起':'把冷藏品放一起';
+ $('step').onclick=()=>mode===1?preview(0):preview(2,n+1);
+ $('restore').onclick=()=>preview(3,n);
+ $('prompt').value=prompts[mode];$('notice').textContent='';
+}
+function tab(personal){
+ $('personal').hidden=!personal;$('social').hidden=personal;
+ $('mine').setAttribute('aria-pressed',String(personal));$('together').setAttribute('aria-pressed',String(!personal));
+ if(personal)preview(2);else pick(0);
+}
+modes.forEach((b,i)=>b.onclick=()=>preview(i));
+$('mine').onclick=()=>tab(true);$('together').onclick=()=>tab(false);
+tab(location.hash==='#me');
 </script>
 </html>

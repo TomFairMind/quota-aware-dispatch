@@ -6,6 +6,12 @@
 
 [English](README.md) · [下载最新合集](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [额度输入格式](skills/quota-aware-dispatch/references/inputs.md) · [反馈试用体验](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT 许可证](LICENSE)
 
+## 同一份清单，各看各的
+
+对 AI 说「我买菜喜欢按区域看，工作的清单只给建议」。其他人仍用自己的排法。你也可以允许 AI 从你两次明确的调整中学习，随时说「改回去」。[看示例和使用范围](skills/shared-handoff/preferences.md)。
+
+[手机预览](examples/my-list.zh-CN.png) · [离线试用](examples/people.zh-CN.html)（下载后用浏览器打开，点「我的习惯」）。
+
 ## 和别人分享一件事
 
 对 AI 说「把我整理食谱的办法分享给朋友，先给我看，不带原聊天」。家人可以交换清单，同事可以复核指定项目，陌生人只用可公开的求助或答复。每人用自己的 AI，接收方自行决定是否采纳。双方在原有渠道核实意愿，手动传递一张文字卡片。功能包含在 `shared-handoff` 中。[看四个例子和使用方法](skills/shared-handoff/people.md) · [中文离线体验页](examples/people.zh-CN.html)（下载后用浏览器打开）。

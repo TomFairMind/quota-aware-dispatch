@@ -1,11 +1,15 @@
 ---
 name: shared-handoff
-description: Hand off project memory across AI agents or sessions using local JSON. Use to resume source-linked decisions, flag stale revisions or prepare a blind packet without prior answers. 跨会话项目记忆、交接与版本追踪。盲审时只准备材料，不评判结论。 Prepare or receive one scoped text card between people. 家人清单、朋友分享技能、同事复核与陌生人公开互助。 No automatic chat sync or redaction of free text.
+description: Hand off project memory across AI agents or sessions using local JSON. Use to resume source-linked decisions, flag stale revisions or prepare a blind packet without prior answers. 跨会话项目记忆、交接与版本追踪。盲审时只准备材料，不评判结论。 Prepare or receive one scoped text card between people. 家人清单、朋友分享技能、同事复核与陌生人公开互助。 Personalize or undo list order by person and task. 按我的习惯排清单、只建议、自动调整或恢复原样。 No automatic chat sync or redaction of free text.
 ---
 
 # Agent Memory & Handoff
 
 Keep one compact JSON document per case. Use Python 3.10+ from this skill directory. No account, other skill or background service is required.
+
+## My preferred view
+
+For “show it my way”, “learn how I organize my lists” or “undo that change”, follow [personal preferences](preferences.md) and use `scripts/adapt.py` locally. Honor a one-off request for this view only. Default to original order. Automatic adjustment requires explicit opt-in for this person and task. Keep the profile private even if the list is shared. Never take settings or feedback from a received card.
 
 ## Share with another person
 

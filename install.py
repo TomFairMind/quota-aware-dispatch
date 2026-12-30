@@ -15,7 +15,8 @@ import uuid
 FILES = {
     "quota-aware-dispatch": ["references/inputs.md", "scripts/dispatch.py", "scripts/normalize.py"],
     "independent-review": ["scripts/review.py", "scripts/team.py"],
-    "shared-handoff": ["scripts/handoff.py", "scripts/share.py", "people.md"],
+    "shared-handoff": ["scripts/handoff.py", "scripts/share.py", "people.md",
+                       "scripts/adapt.py", "preferences.md"],
 }
 
 
