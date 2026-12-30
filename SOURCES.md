@@ -23,3 +23,7 @@ python3 -B demo.py
 ```
 
 [Planner tests](tests/test_dispatch.py) cover competing routes, priority, capability requirements and resets. [Team tests](tests/test_team.py) cover interrupted reviews, changed evidence, altered first passes, duplicate replies and changed decisions. [Setup tests](tests/test_setup.py) exercise temporary installations and existing customizations.
+
+## Sharing between people
+
+[Syncthing folder types](https://docs.syncthing.net/users/foldertypes.html) informed the choice to handle outgoing and incoming consent independently. We also considered its [introducer feature](https://docs.syncthing.net/users/introducer.html). AwakeMesh does not add contacts through other contacts. We read the documentation only. No Syncthing code, synchronization or service is included.

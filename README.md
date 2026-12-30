@@ -4,6 +4,10 @@
 
 [简体中文](README.zh-CN.md) · [Download the current suite](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [Offline demo](demo.py) · [Share feedback](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT](LICENSE)
 
+## Share one thing with another person
+
+Try “Show a friend how I organize recipes. Let me preview it and keep my chats private.” Share a family list, a tip with a friend, one project review with a colleague or a public request for help. Each person stays independent. Confirm consent and pass one text card manually through a channel you already use. The recipient chooses what to adopt. [See examples and limits](skills/shared-handoff/people.md). Included in `shared-handoff`. [Chinese offline walkthrough](examples/people.zh-CN.html) (download and open in a browser).
+
 ## Give your assistant one link
 
 > Install and test https://github.com/TomFairMind/quota-aware-dispatch for me. If my Mac is compatible, ask whether I’d like AI Quota too.

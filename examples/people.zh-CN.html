@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>萤络 · 和谁分享</title>
+<style>
+*{box-sizing:border-box}body{--paper:#fff;--ink:#182722;--sub:#566760;--line:#dae4df;--green:#006c55;--mint:#dcf4e9;--bg:#f3f6f3;--blue:#566eac;margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",system-ui,sans-serif}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;touch-action:manipulation;border:0;border-radius:15px;background:none;padding:0}button:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:3px}button:active{transform:scale(.985)}
+main{max-width:600px;margin:auto;padding:28px 22px 44px}header,section,.row,.actions{display:flex;align-items:center}header{font-size:16px;font-weight:680;gap:9px}header span{margin-left:auto;font-size:12px;color:var(--sub);font-weight:500}header svg{width:29px;color:var(--green)}
+h1,h2,p{margin:0}h1{font-size:clamp(27px,6vw,36px);font-weight:710;line-height:1.3;letter-spacing:-.6px;margin:32px 0 8px}p,small{color:var(--sub);font-size:14px}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:22px 0 16px}nav button{padding:14px 0 10px;background:var(--paper);border:1px solid var(--line);font-size:14px;font-weight:600}nav button[aria-pressed=true]{background:var(--mint);border-color:var(--green);color:var(--green);box-shadow:inset 0 0 0 .5px var(--green)}nav svg{display:block;width:25px;margin:0 auto 8px}
+article{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 5px 22px #17382905}section{justify-content:space-between;margin-bottom:10px;gap:4px}h2{font-size:19px}section span{font-size:12px;color:var(--green);background:var(--mint);padding:3px 9px;border-radius:15px;white-space:nowrap}
+.row{align-items:flex-start;gap:10px;margin-top:15px;font-size:15px}b{font-size:13px;line-height:24px;color:var(--green);flex-shrink:0}b.no{color:var(--sub)}
+details{border-top:1px solid var(--line);margin-top:20px;padding-top:13px}summary{cursor:pointer;color:var(--green);font-size:14px;font-weight:600;padding:4px 0}blockquote{margin:10px 0;background:var(--bg);padding:12px 15px;border-radius:12px;font-size:15px;white-space:pre-line}
+.actions{gap:9px}.actions button{flex:1;background:var(--bg);font-size:14px;min-height:44px}#decision{margin-top:9px}
+label{display:block;font-weight:600;font-size:14px;margin:22px 0 8px}textarea{resize:vertical;background:var(--paper);border:1px solid var(--line);padding:12px 14px;width:100%;min-height:120px;line-height:1.55;font-size:16px;border-radius:16px;display:block}
+#copy{background:var(--green);color:var(--paper);font-weight:650;padding:13px;width:100%;margin-top:12px}footer{margin-top:12px;text-align:center;font-size:13px;color:var(--sub)}#notice{color:var(--green);font-size:14px;margin:8px 0}#notice:empty{display:none}
+@media(max-width:410px){main{padding:20px 16px 26px}h1{margin-top:23px}article{padding:17px}nav{gap:7px}textarea{min-height:147px}}
+@media(max-width:350px){textarea{min-height:176px}}
+@media(prefers-color-scheme:dark){body{--paper:#1c2623;--ink:#f0f7f4;--sub:#b6c5bd;--line:#394a43;--green:#84e4c0;--mint:#1e4236;--bg:#101715;--blue:#9dbfff}}
+</style>
+<main>
+<header><svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M5 20 13 6 26 12 19 26Z M5 20 26 12M13 6 19 26" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="5" cy="20" r="4"/><circle cx="13" cy="6" r="4"/><circle cx="26" cy="12" r="5"/><circle cx="19" cy="26" r="4"/></svg>AwakeMesh · 萤络<span>离线体验</span></header>
+<h1>想和谁一起做？</h1>
+<p>先选一个场景。只分享这一件事，其他内容留给自己。</p>
+<nav aria-label="选择关系">
+<button aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.7"><path d="M3 10l9-7 9 7v10H3Z"/><path d="M12 17l-3-3a2 2 0 0 1 3-3 2 2 0 0 1 3 3Z"/></svg>家人</button>
+<button aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8" r="4"/><path d="M2 20a7 6 0 0 1 14 0M16 5a3 3 0 0 1 0 6M17 14q5 1 5 6"/></svg>朋友</button>
+<button aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="2" y="7" width="20" height="13" rx="3"/><path d="M8 7V4h8v3M2 12q10 4 20 0M12 13v3"/></svg>同事</button>
+<button aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg>陌生人</button>
+</nav>
+<article aria-live="polite">
+<section><h2 id="title"></h2><span id="tag"></span></section>
+<div class="row"><b>分享</b><div id="yes"></div></div>
+<div class="row"><b class="no">保留</b><div id="no"></div></div>
+<details><summary>对方会看到什么？</summary>
+<blockquote id="card"></blockquote>
+<div class="actions"><button id="accept">模拟接收</button><button id="reject">模拟拒绝</button></div>
+<p id="decision"></p></details>
+</article>
+<label for="prompt">把这句话交给你的 AI</label>
+<textarea id="prompt" spellcheck="false" readonly></textarea>
+<button id="copy">复制给我的 AI</button>
+<p id="notice" role="status"></p>
+<footer>只复制文字，不会发送、邀请或更改权限。<br>双方各用自己的账号和额度。已送出的副本无法收回。</footer>
+</main>
+<script>
+const examples=[
+['周末一起买菜','一张清单','本周所需物品和数量，可另提建议。','收据、付款记录、平时买了什么。','周末采购清单\n鸡蛋 6 个、番茄 4 个、牛奶 1 升。','帮我给家人整理这周末的采购清单，只写品名和数量，别附小票。先让我看内容，确认对方愿意接收后再由我决定是否分享。'],
+['教朋友一个方法','一次分享','做法、适用条件和一个虚构例子。对方可以独立试用。','私人聊天、照片和用过的真实案例。','整理食谱时，按备料、下锅、出锅分段，把用量直接写进每一步。比如“将两个鸡蛋打散”。先挑一道菜试试。','把我整理食谱的办法写成三步，带一个虚构例子和一个不适用的场景。先写给朋友的邀请，不要发出，等我确认对方愿意看。'],
+['请同事帮忙查漏','指定版本','一个项目的一份摘要。只收建议，原稿不变。','其他工地、客户联系方式、工资和利润。','请复核示例项目 A 的第 3 版范围。墙面和地面已列出，门槛是否需要另列？请注明依据和缺口。','请同事帮我核对指定项目这一版有没有漏项。先确认项目、版本和截止时间，准备最少必要的摘要给我看。不要改报价或发送。'],
+['向社区求助','公开草稿','任何人都可以看的问题和虚构例子。','姓名、住址、账号、原文件和私聊记录。','如何让一页菜谱在小屏幕上更好读？我试过放大字号，但步骤和用量会分开。希望能用免费工具解决。','帮我写一条公开求助草稿，隐去个人信息，说明我试过什么、需要什么帮助。先给我看，不发布。']
+];
+const $=id=>document.getElementById(id), choices=[...document.querySelectorAll('nav button')];
+function pick(i){
+ choices.forEach((el,k)=>el.setAttribute('aria-pressed',String(i===k)));
+ ['title','tag','yes','no','card'].forEach((k,j)=>$(k).textContent=examples[i][j]);
+ $('prompt').value=examples[i][5];
+ document.querySelector('details').open=false;
+ $('decision').textContent=$('notice').textContent='';
+ $('accept').textContent=i===3?'模拟读者查看':'模拟接收';
+ $('reject').textContent=i===3?'保留为草稿':'模拟拒绝';
+}
+choices.forEach((el,i)=>el.onclick=()=>pick(i));
+$('accept').onclick=()=>{$('decision').textContent=choices[3].getAttribute('aria-pressed')==='true'?'公开后任何人都能阅读和复制。本页没有发布内容。':'对方得到一条建议，可以自行试用。双方原来的资料都没变。'};
+$('reject').onclick=()=>{$('decision').textContent='本次分享停止。你仍然可以独立完成这件事。'};
+$('copy').onclick=async()=>{
+ const msg=$('prompt').value;
+ try{await navigator.clipboard.writeText(msg);if(msg===$('prompt').value)$('notice').textContent='已复制。粘贴到你自己的 AI 对话中即可。'}
+ catch{if(msg===$('prompt').value){$('prompt').focus();$('prompt').select();$('notice').textContent='请长按上面的文字，选择复制。'}}
+};
+pick(0);
+</script>
+</html>

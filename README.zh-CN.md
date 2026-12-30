@@ -6,6 +6,10 @@
 
 [English](README.md) · [下载最新合集](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [额度输入格式](skills/quota-aware-dispatch/references/inputs.md) · [反馈试用体验](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT 许可证](LICENSE)
 
+## 和别人分享一件事
+
+对 AI 说「把我整理食谱的办法分享给朋友，先给我看，不带原聊天」。家人可以交换清单，同事可以复核指定项目，陌生人只用可公开的求助或答复。每人用自己的 AI，接收方自行决定是否采纳。双方在原有渠道核实意愿，手动传递一张文字卡片。功能包含在 `shared-handoff` 中。[看四个例子和使用方法](skills/shared-handoff/people.md) · [中文离线体验页](examples/people.zh-CN.html)（下载后用浏览器打开）。
+
 ## 把链接发给你的 AI
 
 > 帮我安装并测试 https://github.com/TomFairMind/quota-aware-dispatch 如果我的 Mac 支持，问我是否也要安装「AI 余量」。
