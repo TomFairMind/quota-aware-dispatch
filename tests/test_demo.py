@@ -11,6 +11,25 @@ CLOCK = demo["AT"]
 
 
 class ReplayTests(unittest.TestCase):
+    def test_resume_demo_preserves_original_and_counts_only_review_jobs(self):
+        ready = demo["replay"]()[1]
+        before = json.dumps(ready)
+        unknown, unstarted, arrived = demo["resume_demo"](ready)
+        self.assertEqual(json.dumps(ready), before)
+        self.assertEqual([r["status"] for r in (unknown, unstarted, arrived)],
+                         ["hold", "ready", "collected"])
+        self.assertEqual(unknown["plan"]["assignments"], [])
+        self.assertEqual(unstarted["plan"]["assignments"],
+                         [{"job": "review/gemini", "route": "gemini"}])
+        self.assertEqual(arrived["plan"]["assignments"], [])
+        for result, got, planned in [(unknown, 2, 0), (unstarted, 2, 1), (arrived, 3, 0)]:
+            brief = demo["team"]["brief"](result)
+            self.assertIn(f"Reviews received {got}/3 | New reviews planned {planned}", brief)
+            self.assertIn('"codex"  received', brief)
+            self.assertIn('"claude"  received', brief)
+            pool = result["plan"]["pools"]["codex-week"]
+            self.assertEqual(pool["unassigned_pct"], pool["budget_pct"])
+
     def test_hold_releases_reservations_before_retry(self):
         hold, ready, *_ = demo["replay"]()
         self.assertEqual(hold["waiting"], ["gemini"])

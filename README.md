@@ -9,6 +9,35 @@
 
 [Download the current suite](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [Offline demo](demo.py) · [Share feedback](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT](LICENSE)
 
+## Would you rerun all three?
+
+You switch laptops halfway through a stock check. Your saved plan contains replies from Codex and Claude. Gemini’s is missing. **Tap a scenario** to see what AwakeMesh would plan next. This example uses fictional replies and quotas.
+
+<details>
+<summary>① You don’t know whether Gemini started</summary>
+
+**0 new reviews.** Keep both replies and check the original run. A blank chat can mean a late result. Retrying now could duplicate work.
+
+</details>
+
+<details>
+<summary>② You confirmed Gemini never started</summary>
+
+**1 new review planned for Gemini** if the current limits allow it. Codex and Claude keep their replies. With insufficient quota, the review waits.
+
+</details>
+
+<details>
+<summary>③ Gemini’s reply arrives late</summary>
+
+**0 new reviews.** Check the evidence. Two reviewers accepted 14, but the packing list says two boxes of six plus three loose units. That makes **15**. The person checking the source decides.
+
+</details>
+
+**Try it with your assistant** · “Use my saved AwakeMesh plan and current quota snapshot. Show me which reviews came back and what needs checking. Don’t launch anything.”
+
+The new [review summary](skills/independent-review/SKILL.md#resume-a-review) uses `plan --resume … --brief`. Bring the saved plan with its updated replies to the new device. It doesn’t sync chats or query providers. [Run the offline example](#try-the-three-skills-together) with no account or API key.
+
 ## One list, different views
 
 Try “Group my shopping by aisle. For work, just suggest changes.” Each person can keep their own view of a shared list. Opt in to learn from two clear corrections on different lists, or undo a change in plain language. Only the display order changes. [Examples and limits](skills/shared-handoff/preferences.md).

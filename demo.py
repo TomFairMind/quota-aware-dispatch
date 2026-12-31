@@ -45,6 +45,18 @@ def replay():
     return blocked, ready, partial, pending, complete, updated, repeat
 
 
+def resume_demo(ready):
+    """Play three outcomes from the same saved plan with fictional receipts."""
+    case, snapshot, replies = map(example, ("handoff", "team", "review"))
+    saved = deepcopy(ready)
+    saved["request"]["receipts"] = replies["receipts"][:2]
+    unknown = team["prepare"](case, snapshot, ROSTER, AT, saved)
+    unstarted = team["prepare"](case, snapshot, ROSTER, AT, saved, ["gemini"])
+    saved["request"]["receipts"] = replies["receipts"]
+    collected = team["prepare"](case, snapshot, ROSTER, AT, saved)
+    return unknown, unstarted, collected
+
+
 def main():
     blocked, ready, partial, pending, checked, updated, repeat = replay()
     issue, = checked["review"]["issues"]
@@ -56,6 +68,11 @@ def main():
         pool = plan["plan"]["pools"]["codex-week"]
         print(f"   {name:5}   Codex weekly points left in this planning interval: {pool['unassigned_pct']:.2f}")
     print("2. READY   Same evidence, no previous decisions:", ", ".join(ready["packet"]))
+    for label, result in zip(("Start unknown", "Confirmed never started", "Reply arrived"),
+                             resume_demo(ready)):
+        print(f"\n   {label}")
+        print(team["brief"](result))
+    print()
     print("3. CHECK   Missing:", *partial["review"]["missing"], "| after all replies:",
           pending["review"]["status"])
     print("   Flagged by", issue["claims"][0]["reviewer"], "|", issue["basis"])

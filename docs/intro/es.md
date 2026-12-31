@@ -7,6 +7,8 @@
 
 ¿Qué tareas pueden hacerse hoy y cuáles conviene aplazar? AwakeMesh ayuda a repartir el trabajo entre Codex, Claude Code y Gemini CLI. Puedes usar cada herramienta por separado.
 
+[Prueba tres casos en inglés](../../README.md#would-you-rerun-all-three). Con el plan guardado y las respuestas recibidas, `--brief` muestra qué revisiones faltan sin iniciarlas.
+
 **[Planificar tareas](../../skills/quota-aware-dispatch/SKILL.md)**<br>
 Usa los datos de cuota que aportas, las horas de renovación y el trabajo en curso para proponer un reparto. No inicia tareas.
 

@@ -7,6 +7,8 @@
 
 Que peut-on faire aujourd’hui et que faut-il reporter ? AwakeMesh vous aide à répartir le travail entre Codex, Claude Code et Gemini CLI. Chaque outil peut aussi s’utiliser seul.
 
+[Testez trois situations en anglais](../../README.md#would-you-rerun-all-three). À partir du plan enregistré et des réponses reçues, `--brief` indique les avis manquants sans lancer de tâche.
+
 **[Planifier les tâches](../../skills/quota-aware-dispatch/SKILL.md)**<br>
 À partir des quotas fournis, des heures de renouvellement et du travail en cours, propose une répartition sans lancer les tâches.
 

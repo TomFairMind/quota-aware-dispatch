@@ -1,3 +1,5 @@
+from contextlib import redirect_stdout
+from io import StringIO
 import json
 import os
 from pathlib import Path
@@ -6,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 TEAM = "independent-review/scripts/team.py"
@@ -82,6 +85,59 @@ class TeamTests(unittest.TestCase):
         rejected = subprocess.run(args, input="null", text=True, capture_output=True)
         self.assertEqual(rejected.returncode, 2)
         self.assertEqual(rejected.stdout, "")
+
+    def test_plan_brief_omits_evidence_and_does_not_double_count(self):
+        args = [sys.executable, "-IB", str(ROOT / "skills" / TEAM), "plan",
+                str(ROOT / "examples/handoff.json"), str(ROOT / "examples/team.json"),
+                "--at", CLOCK, "--resume", "-", "--brief"]
+        saved = self.partial()
+        raw = json.dumps(saved)
+        def show(flags):
+            return subprocess.check_output(args + flags, input=raw, text=True)
+        hold = show([])
+        ready = show(["--unstarted", "gemini"])
+        self.assertIn('"gemini"  check original run', hold)
+        self.assertIn('"gemini"  planned', ready)
+        for line in [hold, ready]:
+            for row in saved["request"]["receipts"]:
+                self.assertNotIn(row["evidence"], line)
+            self.assertNotIn(saved["packet"]["question"], line)
+            self.assertNotIn(saved["request"]["receipts"][1]["findings"][0]["claim"], line)
+        refused = subprocess.run(args[:3] + ["finish"] + args[4:6] + ["--brief"],
+                                 capture_output=True, text=True)
+        self.assertEqual(refused.returncode, 2)
+        self.assertIn("--brief applies to plan only", refused.stderr)
+        no_saved = subprocess.run(args[:-3] + ["--brief"], capture_output=True, text=True)
+        self.assertEqual(no_saved.returncode, 2)
+        self.assertIn("--brief needs --resume", no_saved.stderr)
+        self.assertEqual(no_saved.stdout, "")
+
+    def test_summary_in_an_embedded_text_stream(self):
+        stream = StringIO()
+        with tempfile.TemporaryDirectory() as folder:
+            saved = Path(folder) / "saved.json"
+            saved.write_text(json.dumps(self.partial()), encoding="utf-8")
+            args = [TEAM, "plan", str(ROOT / "examples/handoff.json"),
+                    str(ROOT / "examples/team.json"), "--at", CLOCK, "--resume", str(saved), "--brief"]
+            with patch.object(sys, "argv", args), redirect_stdout(stream):
+                team["main"]()
+        self.assertIn("Reviews received 2/3 | New reviews planned 0", stream.getvalue())
+
+    def test_brief_separates_unrelated_work_and_unconfirmed_starts(self):
+        saved = self.plan()
+        saved["request"]["receipts"] = self.request["receipts"][:1]
+        job = self.snapshot["jobs"][0]
+        self.snapshot["jobs"].append(dict(job, id="review/unrelated", priority=1,
+                                          costs={"codex": job["costs"]["codex"]}))
+        result = self.resume(saved, "gemini")
+        self.assertEqual(result["plan"]["assignments"][0]["job"], "review/unrelated")
+        brief = team["brief"](result)
+        self.assertIn("New reviews planned 0", brief)
+        self.assertIn('"claude"  check original run', brief)
+        self.assertIn('"gemini"  on hold', brief)
+        self.assertNotIn("unrelated", brief)
+        self.snapshot["pools"]["agy-session"]["remaining_pct"] = 1
+        self.assertIn('"gemini"  on hold', team["brief"](self.resume(saved, "claude", "gemini")))
 
     def test_team_outputs_utf8_even_on_a_legacy_console(self):
         self.case["question"] = "萤络 · 核对数量"

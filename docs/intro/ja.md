@@ -7,6 +7,8 @@
 
 今日の作業はどこまで進めて、何を後に回すか。AwakeMesh は Codex、Claude Code、Gemini CLI の間で作業を分ける手助けをします。各スキルは単独でも使えます。
 
+[英語の例を3つ試す](../../README.md#would-you-rerun-all-three)。保存した計画と受け取った回答をもとに、`--brief` で未着のレビューを確認できます。タスクは起動しません。
+
 **[作業を割り振る](../../skills/quota-aware-dispatch/SKILL.md)**<br>
 入力した利用枠の残量、リセット時刻、進行中の作業から分担案を作ります。タスクは実行しません。
 

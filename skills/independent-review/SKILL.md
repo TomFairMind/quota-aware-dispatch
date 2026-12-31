@@ -43,6 +43,8 @@ With both sibling skills installed, run `python3 scripts/team.py plan CASE.json 
 
 Retain a private copy of the ready plan. Record the coordinator's first pass before looking at peer replies. Update the saved request with verified, returned receipts. Keep pending work in the fresh snapshot's per-window estimates. Remove or mark non-ready any unrelated jobs already started.
 
+For a short status check, run `python3 scripts/team.py plan CASE.json FRESH.json --resume SAVED.json --brief`. It lists reviewer names and states, omitting evidence, findings and unrelated jobs. It uses only the receipts you saved. Check for late replies first. Leave out `--brief` for the full JSON. The text summary cannot serve as a saved plan.
+
 - Run `python3 scripts/team.py plan CASE.json FRESH.json --resume SAVED.json`. Missing replies default to hold. Add `--unstarted NAME ...` only after confirming **every** missing reviewer never started. An interrupted run, timeout or missing response needs investigation. Check the latest original run before any launch.
 - A ready result lists only the remaining review assignments plus eligible unrelated jobs. Send only the checked packet to the named reviewers. Never give them the saved plan or another answer. Keep the original saved file unchanged. A hold keeps the group off the schedule. A collected result still needs verification.
 - Use `python3 scripts/team.py finish CASE.json REQUEST.json --resume SAVED.json` with the original roster. It compares the original packet and saved first passes. Only the supplied strings are checked. Verify any referenced files separately and create a new revision on changes. The helper has no live connection, lock or automatic retry.

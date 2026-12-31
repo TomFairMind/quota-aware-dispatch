@@ -118,8 +118,37 @@ def finish(case, request, required, resume=None):
     return {"review": result, "proposal": proposed}
 
 
+def brief(result):
+    """Show the review portion of a plan without exposing the review material."""
+    request = result["request"]
+    names = request["required"]
+    received = {row["reviewer"] for row in request["receipts"]}
+    planned = {row["job"] for row in result["plan"]["assignments"]}
+    held = {row["job"]: row["reason"] for row in result["plan"]["held"]}
+    count = sum("review/" + name in planned for name in names)
+    rows = [f"Reviews received {len(received)}/{len(names)} | New reviews planned {count}"]
+    for name in names:
+        job = "review/" + name
+        if name in received:
+            state = "received"
+        elif job in planned:
+            state = "planned"
+        elif held.get(job) == "start state unconfirmed":
+            state = "check original run"
+        else:
+            state = "on hold"
+        rows.append(f"  {json.dumps(name, ensure_ascii=False)}  {state}")
+    rows.append({
+        "hold": "Wait. Check the full plan before starting any reviews.",
+        "ready": "Plan only. No reviews launched.",
+        "collected": "All replies received. Verify the evidence before deciding.",
+    }[result["status"]])
+    return "\n".join(rows)
+
+
 def main():
-    sys.stdout.reconfigure(encoding="utf-8")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["plan", "finish"])
     parser.add_argument("case")
@@ -127,9 +156,15 @@ def main():
     parser.add_argument("--required", nargs="+", default=DEFAULT)
     parser.add_argument("--at", help="plan only, fixed time for examples")
     parser.add_argument("--resume", help="saved ready plan with original packet and updated request")
+    parser.add_argument("--brief", action="store_true",
+                        help="plan --resume only, print review progress instead of the full JSON")
     parser.add_argument("--unstarted", nargs="+", default=[],
                         help="plan only, missing reviewers verified never to have started")
     args = parser.parse_args()
+    if args.action == "finish" and args.brief:
+        parser.error("--brief applies to plan only")
+    if args.brief and not args.resume:
+        parser.error("--brief needs --resume with your saved plan and returned receipts")
     if args.action == "finish" and args.at is not None:
         parser.error("--at applies to plan only")
     if args.action == "finish" and args.unstarted:
@@ -144,6 +179,9 @@ def main():
             raise ValueError("expected a saved plan object")
         if args.action == "plan":
             result = prepare(case, data, args.required, args.at, saved, args.unstarted)
+            if args.brief:
+                print(brief(result))
+                return
         else:
             result = finish(case, data, args.required, saved)
         print(json.dumps(result, indent=2, ensure_ascii=False, allow_nan=False))

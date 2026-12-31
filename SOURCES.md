@@ -13,6 +13,10 @@ These links pin the source and test examples we read. We implemented the ideas l
 | [CodexBar](https://github.com/steipete/CodexBar) | MIT | [Source](https://github.com/steipete/CodexBar/blob/4fe80b9893462a85ea3a472f76afdcba2d913a27/Sources/CodexBarCore/RateWindow+BindingCap.swift#L49-L65) · [Test](https://github.com/steipete/CodexBar/blob/4fe80b9893462a85ea3a472f76afdcba2d913a27/Tests/CodexBarTests/MenuCardBindingQuotaTests.swift#L183-L225) | Distinguish the next check from the latest reset among exhausted windows. Omit the latter when a required reading is uncertain. |
 | [open-agent-router](https://github.com/kdenischenko/open-agent-router) | MIT | [Source](https://github.com/kdenischenko/open-agent-router/blob/50d240867ca34671a35acde1ee7f17125b463e44/src/agent_router/dispatcher.py#L1682-L1686) · [Test](https://github.com/kdenischenko/open-agent-router/blob/50d240867ca34671a35acde1ee7f17125b463e44/tests/test_dispatcher.py#L5336-L5344) | Treat uncertain progress conservatively. Only explicitly verified unstarted reviewers can be planned again. A partial write still needs reconciliation in the original runner. |
 
+## Review progress
+
+[Jack’s overview](https://x.com/Jackmudr/status/2138122641429217418) prompted a look at the [A2A task operations](https://a2a-protocol.org/latest/specification/#313-get-task) and [Phoenix spans](https://arize.com/docs/phoenix/tracing/concepts-tracing/what-are-traces). AwakeMesh keeps a status check separate from starting work and shows one line per reviewer. The summary reads the local plan and saved replies. We used the design ideas only. No protocol client, tracing service or upstream code was added.
+
 ## Reproduce the checks
 
 Use Python 3.10 or newer from the repository root.

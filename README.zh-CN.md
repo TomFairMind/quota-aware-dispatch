@@ -11,6 +11,35 @@
 
 [下载最新合集](https://github.com/TomFairMind/quota-aware-dispatch/archive/refs/heads/main.zip) · [额度输入格式](skills/quota-aware-dispatch/references/inputs.md) · [反馈试用体验](https://github.com/TomFairMind/quota-aware-dispatch/issues/new?template=skill-feedback.md) · [MIT 许可证](LICENSE)
 
+## 换了电脑，三份审核只看到两份，要全部重做吗？
+
+假设你在盘点库存。带到新电脑的计划里已有 Codex 和 Claude 的回复，还缺 Gemini。点开下面三种情况，看看各自该怎么做。示例数据和额度均为虚构。
+
+<details>
+<summary>① 不知道 Gemini 有没有开始</summary>
+
+**暂不安排新审核。** 保留两份回复，先查原任务。空白可能是回复迟到，立即重试容易重复执行。
+
+</details>
+
+<details>
+<summary>② 已确认 Gemini 从未启动</summary>
+
+**额度足够时，只计划补 Gemini 这一份。** 另两份沿用，额度不足就等。
+
+</details>
+
+<details>
+<summary>③ 迟到的回复收到了</summary>
+
+**不再安排新审核。** 回到装箱单核对。两份回复认为是 14 件，原件写着两盒各 6 件，另有 3 件散装，实际合计 **15 件**。
+
+</details>
+
+**可以直接对助手说**「用我保存的萤络计划和最新额度，告诉我哪些审核已收到、哪些要查，先别启动任务。」
+
+新电脑需能读取包含最新回复的原计划。[进度简报](skills/independent-review/SKILL.md#resume-a-review)使用 `plan --resume … --brief`，不会自动同步对话或查询账号。运行 `python3 -B demo.py` 可离线复现实例。
+
 ## 同一份清单，各看各的
 
 对 AI 说「我买菜喜欢按区域看，工作的清单只给建议」。其他人仍用自己的排法。你也可以允许 AI 从你两次明确的调整中学习，随时说「改回去」。[看示例和使用范围](skills/shared-handoff/preferences.md)。
