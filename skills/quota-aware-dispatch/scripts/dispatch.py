@@ -59,6 +59,9 @@ def pace(pool):
         drop = start - pool["remaining_pct"]
         if elapsed <= 0 or drop <= 0 or start <= 2:
             return "baseline"
+        # A one-point move on an integer meter can just cross a display boundary.
+        if drop == 1 and float(start).is_integer() and float(pool["remaining_pct"]).is_integer():
+            return "baseline"
         ratio = drop / elapsed * (reset - at).total_seconds() / (start - 2)
     except (KeyError, ValueError, TypeError, OverflowError):
         return "baseline"
@@ -104,6 +107,9 @@ def plan(data, now):
     pools, routes, jobs = data["pools"], data["routes"], data["jobs"]
     if not isinstance(pools, dict) or not isinstance(routes, dict) or not isinstance(jobs, list):
         raise ValueError("expected pools and routes as maps and jobs as a list")
+    # A stale ready flag cannot override evidence that the original run exists.
+    jobs = [dict(j, state="unknown") if j.get("state") == "ready"
+            and (j.get("run_id") or j.get("turn_id")) else j for j in jobs]
     ids = [j["id"] for j in jobs]
     if any(not isinstance(i, str) or not i.strip() for i in ids) or len(set(ids)) != len(ids):
         raise ValueError("job IDs must be unique nonempty strings")
@@ -142,6 +148,9 @@ def plan(data, now):
         return pools[k]["remaining_pct"] - pools[k]["pending_pct"] > floor
 
     def route_problem(name, costs, job):
+        if "mac_pressure" in data and data["mac_pressure"] != 1:
+            if data.get("route_execution", {}).get(name) != "hosted":
+                return "local execution unavailable"
         if tiers.get(name, 0) < job.get("min_tier", 0):
             return "tier unknown or below minimum"
         if not needed[job["id"]].issubset(offered.get(name, ())):

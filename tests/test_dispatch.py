@@ -81,6 +81,23 @@ class DispatchTests(unittest.TestCase):
         self.data["pools"]["week"]["pending_pct"] = 4
         self.assertFalse(self.assignments())
 
+    def test_integer_boundary(self):
+        self.data["pools"]["week"].update(
+            scope="same", previous={"scope": "same", "observed_at": timestamp(minutes=-60),
+                                    "remaining_pct": 83, "reset_at": timestamp(72)})
+        self.assertEqual(plan(self.data, NOW)["pools"]["week"]["pace"], "baseline")
+
+    def test_no_repeat_after_launch(self):
+        for field in ("turn_id", "run_id"):
+            self.data["jobs"] = [dict(job("prior"), **{field: "original"}), job("new")]
+            self.assertEqual(self.assignments(), [{"job": "new", "route": "a"}])
+
+    def test_offline_with_execution_metadata(self):
+        self.data.update(mac_pressure="offline", route_execution={"a": "local"})
+        self.assertFalse(self.assignments())
+        self.data["route_execution"]["a"] = "hosted"
+        self.assertEqual(self.assignments(), [{"job": "one", "route": "a"}])
+
     def test_early_recheck_respects_real_spend_on_same_clock(self):
         self.data["pools"]["watch"] = pool("weekly", 2)
         self.data["pools"]["week"].update(
